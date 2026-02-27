@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tally Convert</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══ THEME VARIABLES ═══ */
+[data-theme="night"]   {--bg:#07101f;--bg2:#0c182e;--sf:#0f1e30;--sf2:#152535;--sf3:#1a2d3e;--bd:#1e3352;--bd2:#274468;--ac:#3b82f6;--ac2:#60a5fa;--ag:rgba(59,130,246,.18);--gn:#22c55e;--gg:rgba(34,197,94,.16);--rd:#ef4444;--tx:#e2f0ff;--tx2:#6a90b8;--tx3:#344d66;--hd:linear-gradient(135deg,#060e1f 0%,#0f2446 100%);--sb:#060f1d;--sh:0 4px 28px rgba(0,0,0,.55);--ib:#0a1828;--th:#0d1e30;--ts:rgba(255,255,255,.011);--tv:rgba(59,130,246,.065);--bp:linear-gradient(135deg,#1d4ed8,#3b82f6);--sc:#1e3352;--inp-bdr:#1e3352}
+[data-theme="morning"] {--bg:#fff9ee;--bg2:#fef3da;--sf:#ffffff;--sf2:#fffbf0;--sf3:#fef1cc;--bd:#e8d090;--bd2:#d4b860;--ac:#c97c00;--ac2:#e08c00;--ag:rgba(201,124,0,.13);--gn:#16a34a;--gg:rgba(22,163,74,.13);--rd:#dc2626;--tx:#1c0d00;--tx2:#7a5010;--tx3:#aa8030;--hd:linear-gradient(135deg,#f59e0b,#fbbf24);--sb:#fffbf0;--sh:0 4px 20px rgba(201,124,0,.12);--ib:#fffff8;--th:#fef8e0;--ts:rgba(150,80,0,.025);--tv:rgba(201,124,0,.07);--bp:linear-gradient(135deg,#a16207,#c97c00);--sc:#e8d090;--inp-bdr:#d4b860}
+[data-theme="day"]     {--bg:#f0f5fb;--bg2:#e6eef8;--sf:#ffffff;--sf2:#f7f9fd;--sf3:#edf1f8;--bd:#cdd8e8;--bd2:#bac8dc;--ac:#2563eb;--ac2:#3b82f6;--ag:rgba(37,99,235,.11);--gn:#16a34a;--gg:rgba(22,163,74,.12);--rd:#dc2626;--tx:#0a1628;--tx2:#435e7a;--tx3:#85a0bc;--hd:linear-gradient(135deg,#1e3a5f,#2563eb);--sb:#f5f8fc;--sh:0 2px 16px rgba(0,0,0,.08);--ib:#ffffff;--th:#edf2f8;--ts:rgba(0,0,0,.016);--tv:rgba(37,99,235,.055);--bp:linear-gradient(135deg,#1d4ed8,#2563eb);--sc:#cdd8e8;--inp-bdr:#cdd8e8}
+[data-theme="dusk"]    {--bg:#140c28;--bg2:#1a1030;--sf:#1e133a;--sf2:#261948;--sf3:#2e1f56;--bd:#382868;--bd2:#482f80;--ac:#a855f7;--ac2:#c084fc;--ag:rgba(168,85,247,.22);--gn:#34d399;--gg:rgba(52,211,153,.16);--rd:#f87171;--tx:#f0e8ff;--tx2:#b090d8;--tx3:#6840a0;--hd:linear-gradient(135deg,#0d0720,#4a1d96);--sb:#110a22;--sh:0 4px 28px rgba(168,85,247,.22);--ib:#1a1038;--th:#261948;--ts:rgba(168,85,247,.03);--tv:rgba(168,85,247,.08);--bp:linear-gradient(135deg,#6d28d9,#a855f7);--sc:#382868;--inp-bdr:#382868}
+[data-theme="forest"]  {--bg:#061208;--bg2:#0a1a0c;--sf:#0e2010;--sf2:#122816;--sf3:#183020;--bd:#1c4222;--bd2:#22502a;--ac:#22c55e;--ac2:#4ade80;--ag:rgba(34,197,94,.2);--gn:#22c55e;--gg:rgba(34,197,94,.16);--rd:#f87171;--tx:#d0f0d8;--tx2:#50b060;--tx3:#287038;--hd:linear-gradient(135deg,#041006,#155228);--sb:#040e06;--sh:0 4px 24px rgba(34,197,94,.12);--ib:#0c1c0e;--th:#122816;--ts:rgba(34,197,94,.02);--tv:rgba(34,197,94,.07);--bp:linear-gradient(135deg,#15803d,#22c55e);--sc:#1c4222;--inp-bdr:#1c4222}
+[data-theme="ocean"]   {--bg:#021220;--bg2:#031828;--sf:#051c30;--sf2:#072438;--sf3:#0a2c44;--bd:#0d3a52;--bd2:#114a68;--ac:#06b6d4;--ac2:#22d3ee;--ag:rgba(6,182,212,.2);--gn:#34d399;--gg:rgba(52,211,153,.16);--rd:#f87171;--tx:#d8f8ff;--tx2:#40c0d8;--tx3:#187890;--hd:linear-gradient(135deg,#010f20,#0a4a70);--sb:#01101e;--sh:0 4px 24px rgba(6,182,212,.16);--ib:#041624;--th:#072438;--ts:rgba(6,182,212,.02);--tv:rgba(6,182,212,.07);--bp:linear-gradient(135deg,#0e7490,#06b6d4);--sc:#0d3a52;--inp-bdr:#0d3a52}
+[data-theme="rose"]    {--bg:#fff5f5;--bg2:#fff0f0;--sf:#ffffff;--sf2:#fef5f5;--sf3:#fde8e8;--bd:#faa0a0;--bd2:#f87070;--ac:#e11d48;--ac2:#f43f5e;--ag:rgba(225,29,72,.12);--gn:#16a34a;--gg:rgba(22,163,74,.13);--rd:#e11d48;--tx:#1c0305;--tx2:#881337;--tx3:#c02040;--hd:linear-gradient(135deg,#9f1239,#e11d48);--sb:#fff8f8;--sh:0 4px 20px rgba(225,29,72,.1);--ib:#ffffff;--th:#fef2f2;--ts:rgba(225,29,72,.022);--tv:rgba(225,29,72,.06);--bp:linear-gradient(135deg,#9f1239,#e11d48);--sc:#faa0a0;--inp-bdr:#faa0a0}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;transition:background .3s,color .3s}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sc);border-radius:3px}
+
+/* ─── HEADER ─── */
+.hdr{background:var(--hd);height:56px;display:flex;align-items:center;padding:0 18px;gap:12px;flex-shrink:0;box-shadow:var(--sh);z-index:200;position:relative}
+.logo-box{width:34px;height:34px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0;letter-spacing:-.5px}
+.logo-words{flex:1;min-width:0}
+.logo-title{font-size:15px;font-weight:700;color:#fff;line-height:1.2}
+.logo-sub{font-size:10px;color:rgba(255,255,255,.5);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-row{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.1);border-radius:100px;padding:4px 10px;flex-shrink:0}
+.theme-row-lbl{font-size:10px;color:rgba(255,255,255,.4);font-weight:600;margin-right:3px;white-space:nowrap}
+.tb{width:20px;height:20px;border-radius:50%;border:2.5px solid transparent;cursor:pointer;transition:transform .2s,border-color .2s;flex-shrink:0}
+.tb:hover{transform:scale(1.3)}
+.tb.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+.tb[data-t="night"]{background:linear-gradient(135deg,#0d1321 50%,#3b82f6 50%)}
+.tb[data-t="morning"]{background:linear-gradient(135deg,#fef3c7 50%,#f59e0b 50%)}
+.tb[data-t="day"]{background:linear-gradient(135deg,#dbeafe 50%,#2563eb 50%)}
+.tb[data-t="dusk"]{background:linear-gradient(135deg,#1a0e2e 50%,#a855f7 50%)}
+.tb[data-t="forest"]{background:linear-gradient(135deg,#052e16 50%,#22c55e 50%)}
+.tb[data-t="ocean"]{background:linear-gradient(135deg,#021220 50%,#06b6d4 50%)}
+.tb[data-t="rose"]{background:linear-gradient(135deg,#fff5f5 50%,#e11d48 50%)}
+
+/* ─── LAYOUT ─── */
+.app-body{display:flex;flex:1;overflow:hidden}
+
+/* ─── SIDEBAR ─── */
+.sidebar{width:196px;flex-shrink:0;background:var(--sb);border-right:1px solid var(--bd);display:flex;flex-direction:column;overflow-y:auto;padding:12px 0;transition:background .3s}
+.sblbl{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--tx3);padding:7px 14px 4px}
+.nbtn{display:flex;align-items:center;gap:8px;width:calc(100% - 12px);margin:1px 6px;padding:8px 10px;border:none;background:transparent;color:var(--tx2);border-radius:8px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:500;transition:all .18s;text-align:left}
+.nbtn:hover{background:var(--sf2);color:var(--tx)}
+.nbtn.on{background:var(--ag);color:var(--ac2);font-weight:700}
+.nbtn .ni{font-size:15px;flex-shrink:0}
+.nbtn .nc{margin-left:auto;font-size:10px;background:var(--sf3);color:var(--tx3);padding:1px 7px;border-radius:100px;font-weight:700;font-family:'JetBrains Mono',monospace;flex-shrink:0}
+.nbtn.on .nc{background:var(--ag);color:var(--ac2)}
+.sdivider{height:1px;background:var(--bd);margin:8px 12px}
+.sb-tip{padding:8px 14px;font-size:11px;color:var(--tx3);line-height:1.9}
+.sb-tip b{color:var(--ac2)}
+
+/* ─── MAIN CONTENT ─── */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+
+/* ─── PAGE ─── */
+.page{display:none;flex-direction:column;height:100%;overflow:hidden}
+.page.on{display:flex;animation:fadein .22s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── PAGE TOPBAR ─── */
+.ptop{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 10px;flex-shrink:0;border-bottom:1px solid var(--bd);gap:10px;flex-wrap:wrap}
+.ptitle-row{display:flex;flex-direction:column;gap:2px}
+.ptitle{font-size:19px;font-weight:800;color:var(--tx);letter-spacing:-.3px}
+.psub{font-size:11.5px;color:var(--tx3)}
+.pacts{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+
+/* ─── CONFIG STRIP ─── */
+.cfg{display:flex;align-items:flex-end;gap:10px;padding:9px 18px;background:var(--sf2);border-bottom:1px solid var(--bd);flex-wrap:wrap;flex-shrink:0}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--tx3)}
+.fi,.fsel{background:var(--ib);border:1.5px solid var(--inp-bdr);color:var(--tx);padding:6px 10px;border-radius:7px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12.5px;transition:border-color .18s,box-shadow .18s}
+.fi:focus,.fsel:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 2.5px var(--ag)}
+.fi{min-width:180px}
+.fsel{cursor:pointer;appearance:none;padding-right:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6'%3E%3Cpath fill='%2364748b' d='M4.5 6L0 0h9z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+.rpill{font-size:10.5px;font-family:'JetBrains Mono',monospace;font-weight:700;background:var(--sf3);color:var(--tx3);padding:4px 12px;border-radius:100px;margin-left:auto;white-space:nowrap;align-self:flex-end}
+
+/* ─── TIP BAR ─── */
+.tip{font-size:11px;color:var(--tx3);background:var(--sf3);padding:5px 18px;border-bottom:1px solid var(--bd);flex-shrink:0}
+.tip b{color:var(--ac2)}
+
+/* ─── STATUS ─── */
+.status-bar{flex-shrink:0;padding:0 18px}
+.status{display:none;align-items:center;gap:8px;padding:9px 14px;border-radius:9px;font-size:12.5px;font-weight:500;margin:8px 0 0;animation:fadein .25s ease}
+.status.on{display:flex}
+.status.ok{background:var(--gg);border:1px solid rgba(34,197,94,.25);color:var(--gn)}
+.status.er{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:var(--rd)}
+.status.in{background:var(--ag);border:1px solid rgba(100,150,250,.25);color:var(--ac2)}
+
+/* ─── TABLE ─── */
+.tw{flex:1;overflow:auto;min-height:0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{position:sticky;top:0;z-index:15;background:var(--th);padding:7px 9px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);border-bottom:1.5px solid var(--bd2);white-space:nowrap;transition:background .3s}
+thead th.center{text-align:center}
+thead th.num{text-align:right}
+thead th.grp{background:var(--sf3);font-size:9.5px;font-weight:800;text-align:center;border-left:1px solid var(--bd2);border-right:1px solid var(--bd2);color:var(--ac2)}
+tbody tr{transition:background .1s}
+tbody tr:nth-child(even){background:var(--ts)}
+tbody tr:hover{background:var(--tv)}
+tbody td{padding:4px 7px;border-bottom:1px solid var(--bd);vertical-align:middle;white-space:nowrap}
+tbody td:first-child{text-align:center;color:var(--tx3);font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace;width:36px;min-width:36px}
+tbody tr:last-child td{border-bottom:none}
+
+/* table inputs */
+.ti,.ts{background:transparent;border:1px solid transparent;color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;padding:3px 6px;border-radius:5px;transition:all .15s}
+.ti:focus,.ts:focus{outline:none;border-color:var(--ac);background:var(--ib);box-shadow:0 0 0 2px var(--ag)}
+.ti[type=number]{text-align:right;font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.ti::placeholder{color:var(--tx3);opacity:.7}
+.ts{cursor:pointer;appearance:none;padding-right:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath fill='%2364748b' d='M4 5L0 0h8z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 4px center}
+/* widths */
+.w36{width:36px;min-width:36px}.w60{width:60px;min-width:60px}.w70{width:70px;min-width:70px}
+.w90{width:90px;min-width:90px}.w110{width:110px;min-width:110px}.w130{width:130px;min-width:130px}
+.w160{width:160px;min-width:160px}.w190{width:190px;min-width:190px}.w220{width:220px;min-width:220px}
+
+.delbtn{background:transparent;border:none;color:var(--tx3);cursor:pointer;padding:3px 5px;border-radius:4px;font-size:12px;display:flex;align-items:center;justify-content:center;transition:all .15s;line-height:1}
+.delbtn:hover{color:var(--rd);background:rgba(239,68,68,.1)}
+
+.addbtn{width:100%;padding:9px;background:transparent;border:none;border-top:2px dashed var(--bd);color:var(--tx3);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .18s;flex-shrink:0}
+.addbtn:hover{color:var(--ac2);background:var(--tv)}
+
+/* ─── BUTTONS ─── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;transition:all .18s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-p{background:var(--bp);color:#fff;box-shadow:0 3px 12px var(--ag)}
+.btn-p:hover{box-shadow:0 5px 18px var(--ag)}
+.btn-g{background:transparent;color:var(--tx2);border:1.5px solid var(--bd2)}
+.btn-g:hover{background:var(--sf2);color:var(--tx)}
+.btn-ok{background:var(--gn);color:#fff;box-shadow:0 3px 10px var(--gg)}
+.btn-xs{padding:5px 11px;font-size:11px;border-radius:7px}
+
+/* ─── UPLOAD LABEL AS BUTTON ─── */
+.upload-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:transparent;color:var(--tx2);border:1.5px solid var(--bd2);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;transition:all .18s;white-space:nowrap}
+.upload-btn:hover{background:var(--sf2);color:var(--tx);transform:translateY(-1px)}
+.upload-btn input{display:none}
+
+/* ─── SALES LEDGER HEADER INPUTS ─── */
+.led-hdr{background:transparent;border:none;color:var(--ac2);font-family:'Plus Jakarta Sans',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;width:100%;min-width:80px;text-align:center;cursor:text;padding:2px 3px;border-radius:3px;transition:background .15s,border .15s}
+.led-hdr:hover{background:var(--ag)}
+.led-hdr:focus{outline:none;background:var(--ib);border:1px solid var(--ac);color:var(--tx);text-transform:none;font-size:11px}
+thead th.eled{padding:3px 5px}
+
+/* ─── RANDOM GENERATOR PANEL ─── */
+.rgen-panel{background:var(--sf2);border:1.5px solid var(--bd2);border-radius:10px;padding:12px 16px;margin:10px 18px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.rgen-title{width:100%;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ac2);margin-bottom:2px}
+.rgen-group{display:flex;flex-direction:column;gap:3px}
+.rgen-group label{font-size:10px;font-weight:600;color:var(--tx3);white-space:nowrap}
+.rgen-group input[type=number],.rgen-group input[type=date],.rgen-group input[type=text]{width:110px;padding:5px 8px;border:1.5px solid var(--bd2);border-radius:6px;background:var(--ib);color:var(--tx);font-size:12px;font-family:'Plus Jakarta Sans',sans-serif}
+.rgen-group input:focus{outline:none;border-color:var(--ac)}
+.rgen-divider{width:1px;background:var(--bd2);align-self:stretch;margin:0 4px}
+.rgen-radios{display:flex;gap:8px;margin-top:2px}
+.rgen-radios label{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--tx2);cursor:pointer}
+.rgen-std-day{display:none}
+.rgen-std-day.show{display:flex}
+
+/* ─── XML BOX ─── */
+.xmlbox{display:none;margin:8px 18px;border:1px solid var(--bd);border-radius:10px;overflow:hidden;flex-shrink:0;max-height:200px}
+.xmlbox.on{display:block}
+.xmlhdr{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--sf2);border-bottom:1px solid var(--bd)}
+.xmlhdr-t{font-size:11px;font-weight:700;color:var(--tx2)}
+.xmlbody{padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#7dd3fc;max-height:150px;overflow-y:auto;white-space:pre;line-height:1.7;background:var(--bg2)}
+[data-theme="morning"] .xmlbody,[data-theme="day"] .xmlbody,[data-theme="rose"] .xmlbody{color:#1e3a8a}
+</style>
+</head>
+<body data-theme="night">
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="logo-box">TT</div>
+  <div class="logo-words">
+    <div class="logo-title">Tally Convert</div>
+    <div class="logo-sub">Upload your Excel template · auto-fills · edit freely · export XML</div>
+  </div>
+  <div class="theme-row">
+    <span class="theme-row-lbl">Theme</span>
+    <button class="tb on" data-t="night"   onclick="setTheme('night')"></button>
+    <button class="tb"    data-t="morning" onclick="setTheme('morning')"></button>
+    <button class="tb"    data-t="day"     onclick="setTheme('day')"></button>
+    <button class="tb"    data-t="dusk"    onclick="setTheme('dusk')"></button>
+    <button class="tb"    data-t="forest"  onclick="setTheme('forest')"></button>
+    <button class="tb"    data-t="ocean"   onclick="setTheme('ocean')"></button>
+    <button class="tb"    data-t="rose"    onclick="setTheme('rose')"></button>
+  </div>
+</header>
+
+<div class="app-body">
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sblbl">Templates</div>
+  <button class="nbtn on" onclick="goPage('bank')"><span class="ni">🏦</span>Bank Transactions<span class="nc" id="nc-bank">0</span></button>
+  <button class="nbtn"    onclick="goPage('all')"> <span class="ni">📋</span>All Transactions  <span class="nc" id="nc-all">0</span></button>
+  <button class="nbtn"    onclick="goPage('sales')"><span class="ni">🧾</span>Sales             <span class="nc" id="nc-sales">0</span></button>
+  <button class="nbtn"    onclick="goPage('purch')"><span class="ni">🛒</span>Purchase          <span class="nc" id="nc-purch">0</span></button>
+  <button class="nbtn"    onclick="goPage('ledger')"><span class="ni">📒</span>Ledgers          <span class="nc" id="nc-ledger">0</span></button>
+  <div class="sdivider"></div>
+  <div class="sblbl">Manual Entry</div>
+  <button class="nbtn"    onclick="goPage('receipt')"><span class="ni">💰</span>Receipt Entry    <span class="nc" id="nc-receipt">0</span></button>
+  <button class="nbtn"    onclick="goPage('payment')"><span class="ni">💸</span>Payment Entry    <span class="nc" id="nc-payment">0</span></button>
+  <div class="sdivider"></div>
+  <div class="sblbl">How to use</div>
+  <div class="sb-tip">
+    <b>1.</b> Click Upload Excel<br>
+    <b>2.</b> Data fills the table<br>
+    <b>3.</b> Add / edit rows<br>
+    <b>4.</b> Generate XML<br>
+    <b>5.</b> Download &amp; import in Tally<br>
+    <br>
+    <span style="color:var(--ac2);font-size:10px">Gateway→Import→Data→select .xml</span>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+<div class="status-bar"><div id="status" class="status"></div></div>
+
+<!-- ═══════════════════════════════════════
+     BANK TRANSACTIONS  
+     Exact cols: Date|Narration|Payments|Receipts|Second Ledger|Voucher Type|Bill Ref No|Cost Centre|Voucher No|Transaction Type|Instrument No|Instrument date
+════════════════════════════════════════ -->
+<div class="page on" id="pg-bank">
+  <div class="ptop">
+    <div class="ptitle-row">
+      <div class="ptitle">🏦 Bank Transactions</div>
+      <div class="psub">Payment · Receipt · Contra — matches Template_Bank_Transactions_Version_2_0.xlsm</div>
+    </div>
+    <div class="pacts">
+      <label class="upload-btn">📂 Upload Excel<input type="file" accept=".xlsx,.xlsm,.xls" onchange="uploadFile(event,'bank')"></label>
+      <button class="btn btn-g" onclick="loadSample('bank')">📝 Sample</button>
+      <button class="btn btn-g" onclick="clearTable('bank')">🗑 Clear</button>
+      <button class="btn btn-p" onclick="doGenXML('bank')">⚡ Generate XML</button>
+    </div>
+  </div>
+  <div class="cfg">
+    <div class="fg"><label>Bank Account <span style="color:var(--rd)">*</span></label><input class="fi" id="bank-acct" placeholder="e.g. HDFC Bank Current A/c" value="HDFC Bank Current A/c" style="min-width:220px"></div>
+    <div class="fg"><label>Financial Year</label>
+      <select class="fsel" id="bank-fy"><option>FY 2030-31</option><option>FY 2029-30</option><option>FY 2028-29</option><option>FY 2027-28</option><option>FY 2026-27</option><option>FY 2025-26</option><option>FY 2024-25</option><option>FY 2023-24</option><option>FY 2022-23</option><option>FY 2021-22</option><option>FY 2020-21</option></select>
+    </div>
+    <div class="rpill" id="rp-bank">0 rows</div>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th class="center">#</th>
+        <th>Date <span style="color:var(--rd)">*</span></th>
+        <th>Narration</th>
+        <th class="num">Payments (Dr)</th>
+        <th class="num">Receipts (Cr)</th>
+        <th>Second Ledger <span style="color:var(--rd)">*</span></th>
+        <th>Voucher Type</th>
+        <th>Bill Ref No</th>
+        <th>Cost Centre</th>
+        <th>Voucher No</th>
+        <th>Transaction Type</th>
+        <th>Instrument No</th>
+        <th>Instrument Date</th>
+        <th></th>
+      </tr></thead>
+      <tbody id="tb-bank"></tbody>
+    </table>
+  </div>
+  <button class="addbtn" onclick="addRow('bank')">＋ Add Row</button>
+  <div class="xmlbox" id="xml-bank">
+    <div class="xmlhdr"><span class="xmlhdr-t">📄 Tally XML Preview</span>
+      <div style="display:flex;gap:6px"><button class="btn btn-g btn-xs" onclick="copyXML('bank')">📋 Copy</button><button class="btn btn-ok btn-xs" onclick="dlXML('bank')">⬇ Download XML</button></div>
+    </div>
+    <div class="xmlbody" id="xb-bank"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ALL TRANSACTIONS  
+     Exact cols from template: Date|Voucher Type|Ref No / Invoice No|Voucher No|Narration|Ledger1..15 + Effect + Amount
+════════════════════════════════════════ -->
+<div class="page" id="pg-all">
+  <div class="ptop">
+    <div class="ptitle-row">
+      <div class="ptitle">📋 All Transactions</div>
+      <div class="psub">Journal · Sales · Purchase · Payment · Receipt · Contra · Debit Note · Credit Note — up to 15 ledgers</div>
+    </div>
+    <div class="pacts">
+      <label class="upload-btn">📂 Upload Excel<input type="file" accept=".xlsx,.xlsm,.xls" onchange="uploadFile(event,'all')"></label>
+      <button class="btn btn-g" onclick="loadSample('all')">📝 Sample</button>
+      <button class="btn btn-g" onclick="clearTable('all')">🗑 Clear</button>
+      <button class="btn btn-p" onclick="doGenXML('all')">⚡ Generate XML</button>
+    </div>
+  </div>
+  <div class="cfg">
+    <div class="fg"><label>Financial Year</label><select class="fsel" id="all-fy"><option>FY 2030-31</option><option>FY 2029-30</option><option>FY 2028-29</option><option>FY 2027-28</option><option>FY 2026-27</option><option>FY 2025-26</option><option>FY 2024-25</option><option>FY 2023-24</option><option>FY 2022-23</option><option>FY 2021-22</option><option>FY 2020-21</option></select></div>
+    <div class="rpill" id="rp-all">0 rows</div>
+  </div>
+  <div class="tip">💡 <b>Effect:</b> Dr = debit side, Cr = credit side. Total Dr amounts must equal total Cr per row for a balanced entry.</div>
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th class="center" rowspan="2">#</th>
+          <th rowspan="2">Date <span style="color:var(--rd)">*</span></th>
+          <th rowspan="2">Voucher Type <span style="color:var(--rd)">*</span></th>
+          <th rowspan="2">Ref No / Invoice No</th>
+          <th rowspan="2">Voucher No</th>
+          <th rowspan="2">Narration</th>
+          <th class="grp" colspan="3">Ledger 1 *</th>
+          <th class="grp" colspan="3">Ledger 2</th>
+          <th class="grp" colspan="3">Ledger 3</th>
+          <th class="grp" colspan="3">Ledger 4</th>
+          <th class="grp" colspan="3">Ledger 5</th>
+          <th class="grp" colspan="3">Ledger 6</th>
+          <th class="grp" colspan="3">Ledger 7</th>
+          <th class="grp" colspan="3">Ledger 8</th>
+          <th class="grp" colspan="3">Ledger 9</th>
+          <th class="grp" colspan="3">Ledger 10</th>
+          <th rowspan="2"></th>
+        </tr>
+        <tr id="all-subhdr"></tr>
+      </thead>
+      <tbody id="tb-all"></tbody>
+    </table>
+  </div>
+  <button class="addbtn" onclick="addRow('all')">＋ Add Row</button>
+  <div class="xmlbox" id="xml-all">
+    <div class="xmlhdr"><span class="xmlhdr-t">📄 Tally XML Preview</span>
+      <div style="display:flex;gap:6px"><button class="btn btn-g btn-xs" onclick="copyXML('all')">📋 Copy</button><button class="btn btn-ok btn-xs" onclick="dlXML('all')">⬇ Download XML</button></div>
+    </div>
+    <div class="xmlbody" id="xb-all"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SALES  
+     Exact ledger columns from template row 4:
+     Col7=Party Amount | Col8=Sales 0% | Col9=Sales 5% | Col10=SGST Output 2.5% | Col11=CGST Output 2.5% | Col12=IGST Output 5% | Col13=Sales 12% | Col14=CGST Output 6% | Col15=SGST Output 6% | Col16=IGST Output 12% | Col17=Sales 18% | Col18=CGST Output 9% | Col19=SGST Output 9% | Col20=IGST Output 18% | Col21=Round Off
+════════════════════════════════════════ -->
+<div class="page" id="pg-sales">
+  <div class="ptop">
+    <div class="ptitle-row">
+      <div class="ptitle">🧾 Sales Vouchers</div>
+      <div class="psub">GST-ready — matches TallyTools_Sales_Import_Version_1_0.xlsm (exact ledger columns)</div>
+    </div>
+    <div class="pacts">
+      <label class="upload-btn">📂 Upload Excel<input type="file" accept=".xlsx,.xlsm,.xls" onchange="uploadFile(event,'sales')"></label>
+      <button class="btn btn-g" onclick="loadSample('sales')">📝 Sample</button>
+      <button class="btn btn-g" onclick="clearTable('sales')">🗑 Clear</button>
+      <button class="btn btn-p" onclick="doGenXML('sales')">⚡ Generate XML</button>
+    </div>
+  </div>
+  <div class="cfg">
+    <div class="fg"><label>Financial Year</label><select class="fsel" id="sales-fy"><option>FY 2030-31</option><option>FY 2029-30</option><option>FY 2028-29</option><option>FY 2027-28</option><option>FY 2026-27</option><option>FY 2025-26</option><option>FY 2024-25</option><option>FY 2023-24</option><option>FY 2022-23</option><option>FY 2021-22</option><option>FY 2020-21</option></select></div>
+    <div class="rpill" id="rp-sales">0 rows</div>
+  </div>
+  <div class="tip">💡 <b>Party Amount</b> = total invoice value (enter as positive, Dr side). Tax amounts enter as positive (Cr side). Leave blank if that GST rate not used.</div>
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th class="center" rowspan="2">#</th>
+          <th rowspan="2">Date <span style="color:var(--rd)">*</span></th>
+          <th rowspan="2">Voucher No</th>
+          <th rowspan="2">Ref No</th>
+          <th rowspan="2">Party Name <span style="color:var(--rd)">*</span></th>
+          <th class="grp" colspan="1">Party (Dr)</th>
+          <th class="grp" colspan="1">Exempt</th>
+          <th class="grp" colspan="4">Select the respective ledger</th>
+          <th class="grp" colspan="4">Select the respective ledger</th>
+          <th class="grp" colspan="4">Select the respective ledger</th>
+          <th class="grp" colspan="1">Adj</th>
+          <th rowspan="2">Narration</th>
+          <th rowspan="2"></th>
+        </tr>
+        <tr>
+          <th class="num eled"><span style="font-size:9px;color:var(--tx3)">Party Amt *</span></th>
+          <th class="num eled"><input id="sled-0"  class="led-hdr" value="Sales 0%" title="Click to edit ledger name"></th>
+          <th class="num eled"><input id="sled-1"  class="led-hdr" value="Sales 5%" title="Click to edit ledger name"></th>
+          <th class="num eled"><input id="sled-2"  class="led-hdr" value="SGST Output 2.5%" title="Click to edit ledger name"></th>
+          <th class="num eled"><input id="sled-3"  class="led-hdr" value="CGST Output 2.5%" title="Click to edit ledger name"></th>
+          <th class="num eled"><input id="sled-4"  class="led-hdr" value="IGST Output 5%" title="Click to edit ledger name"></th>
+          <th class="num eled"><input id="sled-5"  class="led-hdr" value="Sales 12%" title="Click to edit ledger name"></th>
+          <th class="num eled"><input id="sled-6"  class="led-hdr" value="CGST Output 6%" title="Click to edit ledger name"></th>
+          <th class="num eled"><input id="sled-7"  class="led-hdr" value="SGST Output 6%" title="Click to edit ledger name"></th>
+          <th class="num eled"><input id="sled-8"  class="led-hdr" value="IGST Output 12%" title="Click to edit ledger name"></th>
+          <th class="num eled"><input id="sled-9"  class="led-hdr" value="Sales 18%" title="Click to edit ledger name"></th>
+          <th class="num eled"><input id="sled-10" class="led-hdr" value="CGST Output 9%" title="Click to edit ledger name"></th>
+          <th class="num eled"><input id="sled-11" class="led-hdr" value="SGST Output 9%" title="Click to edit ledger name"></th>
+          <th class="num eled"><input id="sled-12" class="led-hdr" value="IGST Output 18%" title="Click to edit ledger name"></th>
+          <th class="num eled"><input id="sled-13" class="led-hdr" value="Round Off" title="Click to edit ledger name"></th>
+        </tr>
+      </thead>
+      <tbody id="tb-sales"></tbody>
+    </table>
+  </div>
+  <button class="addbtn" onclick="addRow('sales')">＋ Add Row</button>
+  <div class="xmlbox" id="xml-sales">
+    <div class="xmlhdr"><span class="xmlhdr-t">📄 Tally XML Preview</span>
+      <div style="display:flex;gap:6px"><button class="btn btn-g btn-xs" onclick="copyXML('sales')">📋 Copy</button><button class="btn btn-ok btn-xs" onclick="dlXML('sales')">⬇ Download XML</button></div>
+    </div>
+    <div class="xmlbody" id="xb-sales"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PURCHASE
+     Exact cols: Date|Voucher No|Ref No|Narration|Party Name|Effect 1|Amount 1|Ledger2..15 + Effect + Amount
+════════════════════════════════════════ -->
+<div class="page" id="pg-purch">
+  <div class="ptop">
+    <div class="ptitle-row">
+      <div class="ptitle">🛒 Purchase Vouchers</div>
+      <div class="psub">Supplier bills — matches TallyTools_Purchase_Import_Version_1_0.xlsm (up to 15 ledgers)</div>
+    </div>
+    <div class="pacts">
+      <label class="upload-btn">📂 Upload Excel<input type="file" accept=".xlsx,.xlsm,.xls" onchange="uploadFile(event,'purch')"></label>
+      <button class="btn btn-g" onclick="loadSample('purch')">📝 Sample</button>
+      <button class="btn btn-g" onclick="clearTable('purch')">🗑 Clear</button>
+      <button class="btn btn-p" onclick="doGenXML('purch')">⚡ Generate XML</button>
+    </div>
+  </div>
+  <div class="cfg">
+    <div class="fg"><label>Financial Year</label><select class="fsel" id="purch-fy"><option>FY 2030-31</option><option>FY 2029-30</option><option>FY 2028-29</option><option>FY 2027-28</option><option>FY 2026-27</option><option>FY 2025-26</option><option>FY 2024-25</option><option>FY 2023-24</option><option>FY 2022-23</option><option>FY 2021-22</option><option>FY 2020-21</option></select></div>
+    <div class="fg"><label>Place of Supply (default)</label><input class="fi" id="purch-pos" placeholder="e.g. Haryana" style="min-width:160px"></div>
+    <div class="rpill" id="rp-purch">0 rows</div>
+  </div>
+  <div class="tip">💡 Supplier is usually <b>Cr</b>. Purchase A/c and Input GST are <b>Dr</b>. Set Effect for each ledger accordingly.</div>
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th class="center" rowspan="2">#</th>
+          <th rowspan="2">Date <span style="color:var(--rd)">*</span></th>
+          <th rowspan="2">Voucher No</th>
+          <th rowspan="2">Ref No</th>
+          <th rowspan="2">Narration</th>
+          <th class="grp" colspan="3">Supplier / Party *</th>
+          <th class="grp" colspan="3">Ledger 2</th>
+          <th class="grp" colspan="3">Ledger 3</th>
+          <th class="grp" colspan="3">Ledger 4</th>
+          <th class="grp" colspan="3">Ledger 5</th>
+          <th class="grp" colspan="3">Ledger 6</th>
+          <th class="grp" colspan="3">Ledger 7</th>
+          <th class="grp" colspan="3">Ledger 8</th>
+          <th rowspan="2"></th>
+        </tr>
+        <tr id="purch-subhdr"></tr>
+      </thead>
+      <tbody id="tb-purch"></tbody>
+    </table>
+  </div>
+  <button class="addbtn" onclick="addRow('purch')">＋ Add Row</button>
+  <div class="xmlbox" id="xml-purch">
+    <div class="xmlhdr"><span class="xmlhdr-t">📄 Tally XML Preview</span>
+      <div style="display:flex;gap:6px"><button class="btn btn-g btn-xs" onclick="copyXML('purch')">📋 Copy</button><button class="btn btn-ok btn-xs" onclick="dlXML('purch')">⬇ Download XML</button></div>
+    </div>
+    <div class="xmlbody" id="xb-purch"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     LEDGERS
+     Exact cols: Ledger Name|Group|Op Bal|Bill Wise?|Credit Period|Cost Centre?|PAN|GST Regn Type|GSTIN|Mailing Name|Address|State|Country|Pincode|Contact Person|Mobile Number|Email ID
+════════════════════════════════════════ -->
+<div class="page" id="pg-ledger">
+  <div class="ptop">
+    <div class="ptitle-row">
+      <div class="ptitle">📒 Ledger Masters</div>
+      <div class="psub">Create / update ledgers — matches TallyTools_Ledgers_Import_Version_2_0.xlsm</div>
+    </div>
+    <div class="pacts">
+      <label class="upload-btn">📂 Upload Excel<input type="file" accept=".xlsx,.xlsm,.xls" onchange="uploadFile(event,'ledger')"></label>
+      <button class="btn btn-g" onclick="loadSample('ledger')">📝 Sample</button>
+      <button class="btn btn-g" onclick="clearTable('ledger')">🗑 Clear</button>
+      <button class="btn btn-p" onclick="doGenXML('ledger')">⚡ Generate XML</button>
+    </div>
+  </div>
+  <div class="cfg">
+    <div class="rpill" id="rp-ledger">0 rows</div>
+  </div>
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th class="center" rowspan="2">#</th>
+          <th class="grp" colspan="3">Basic Details</th>
+          <th class="grp" colspan="3">Billing</th>
+          <th class="grp" colspan="2">Tax Registration</th>
+          <th class="grp" colspan="5">Mailing Details</th>
+          <th class="grp" colspan="3">Contact</th>
+          <th rowspan="2"></th>
+        </tr>
+        <tr>
+          <th>Ledger Name <span style="color:var(--rd)">*</span></th>
+          <th>Group <span style="color:var(--rd)">*</span></th>
+          <th class="num">Op Bal (Dr+/Cr-)</th>
+          <th>Bill Wise?</th>
+          <th>Credit Period (days)</th>
+          <th>Cost Centre?</th>
+          <th>PAN</th>
+          <th>GST Regn Type</th>
+          <th>GSTIN</th>
+          <th>Mailing Name</th>
+          <th>Address</th>
+          <th>State</th>
+          <th>Country</th>
+          <th>Pincode</th>
+          <th>Contact Person</th>
+          <th>Mobile Number</th>
+          <th>Email ID</th>
+        </tr>
+      </thead>
+      <tbody id="tb-ledger"></tbody>
+    </table>
+  </div>
+  <button class="addbtn" onclick="addRow('ledger')">＋ Add Row</button>
+  <div class="xmlbox" id="xml-ledger">
+    <div class="xmlhdr"><span class="xmlhdr-t">📄 Tally XML Preview</span>
+      <div style="display:flex;gap:6px"><button class="btn btn-g btn-xs" onclick="copyXML('ledger')">📋 Copy</button><button class="btn btn-ok btn-xs" onclick="dlXML('ledger')">⬇ Download XML</button></div>
+    </div>
+    <div class="xmlbody" id="xb-ledger"></div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     RECEIPT ENTRY
+════════════════════════════════════════ -->
+<div class="page" id="pg-receipt">
+  <div class="ptop">
+    <div class="ptitle-row">
+      <div class="ptitle">💰 Receipt Entry</div>
+      <div class="psub">Record money received — cash / bank receipts</div>
+    </div>
+    <div class="pacts">
+      <button class="btn btn-g" onclick="loadSample('receipt')">📝 Sample</button>
+      <button class="btn btn-g" onclick="clearTable('receipt')">🗑 Clear</button>
+      <button class="btn btn-p" onclick="doGenXML('receipt')">⚡ Generate XML</button>
+    </div>
+  </div>
+  <div class="cfg">
+    <div class="fg"><label>Bank / Cash Account <span style="color:var(--rd)">*</span></label><input class="fi" id="receipt-acct" placeholder="e.g. HDFC Bank Current A/c" value="HDFC Bank Current A/c" style="min-width:220px"></div>
+    <div class="fg"><label>Financial Year</label>
+      <select class="fsel" id="receipt-fy"><option>FY 2030-31</option><option>FY 2029-30</option><option>FY 2028-29</option><option>FY 2027-28</option><option>FY 2026-27</option><option>FY 2025-26</option><option>FY 2024-25</option><option>FY 2023-24</option><option>FY 2022-23</option><option>FY 2021-22</option><option>FY 2020-21</option></select>
+    </div>
+    <div class="rpill" id="rp-receipt">0 rows</div>
+  </div>
+  <div class="rgen-panel" id="rgen-receipt">
+    <div class="rgen-title">🎲 Random Entry Generator</div>
+    <div class="rgen-group">
+      <label>Entries</label>
+      <input type="number" id="receipt-rgen-count" value="5" min="1" max="500" style="width:80px">
+    </div>
+    <div class="rgen-divider"></div>
+    <div class="rgen-group">
+      <label>Amount From</label>
+      <input type="number" id="receipt-rgen-amin" value="1000" min="0">
+    </div>
+    <div class="rgen-group">
+      <label>Amount To</label>
+      <input type="number" id="receipt-rgen-amax" value="100000" min="0">
+    </div>
+    <div class="rgen-divider"></div>
+    <div class="rgen-group">
+      <label>Date Mode</label>
+      <div class="rgen-radios">
+        <label><input type="radio" name="receipt-dmode" value="range" checked onchange="rgenToggleDateMode('receipt')"> Random Range</label>
+        <label><input type="radio" name="receipt-dmode" value="std" onchange="rgenToggleDateMode('receipt')"> Same Day Monthly</label>
+      </div>
+    </div>
+    <div class="rgen-group" id="receipt-rgen-range-from">
+      <label>Date From</label>
+      <input type="date" id="receipt-rgen-dfrom" value="2025-04-01">
+    </div>
+    <div class="rgen-group" id="receipt-rgen-range-to">
+      <label>Date To</label>
+      <input type="date" id="receipt-rgen-dto" value="2026-03-31">
+    </div>
+    <div class="rgen-group rgen-std-day" id="receipt-rgen-std-wrap">
+      <label>Day of Month</label>
+      <input type="number" id="receipt-rgen-stdday" value="1" min="1" max="28" style="width:70px">
+    </div>
+    <div class="rgen-group rgen-std-day" id="receipt-rgen-std-mfrom">
+      <label>Month From</label>
+      <input type="date" id="receipt-rgen-mfrom" value="2025-04-01">
+    </div>
+    <div class="rgen-group rgen-std-day" id="receipt-rgen-std-mto">
+      <label>Month To</label>
+      <input type="date" id="receipt-rgen-mto" value="2026-03-01">
+    </div>
+    <div class="rgen-group" style="justify-content:flex-end">
+      <button class="btn btn-p" style="margin-top:auto" onclick="rgenGenerate('receipt')">⚡ Generate Entries</button>
+    </div>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th class="center">#</th>
+        <th>Date <span style="color:var(--rd)">*</span></th>
+        <th>Voucher No</th>
+        <th>Ref No</th>
+        <th>Party / Ledger (Cr) <span style="color:var(--rd)">*</span></th>
+        <th class="num">Amount (Dr) <span style="color:var(--rd)">*</span></th>
+        <th>Narration</th>
+        <th>Bill Ref No</th>
+        <th>Cost Centre</th>
+        <th>Transaction Type</th>
+        <th>Instrument No</th>
+        <th>Instrument Date</th>
+        <th></th>
+      </tr></thead>
+      <tbody id="tb-receipt"></tbody>
+    </table>
+  </div>
+  <button class="addbtn" onclick="addRow('receipt')">＋ Add Row</button>
+  <div class="xmlbox" id="xml-receipt">
+    <div class="xmlhdr"><span class="xmlhdr-t">📄 Tally XML Preview</span>
+      <div style="display:flex;gap:6px"><button class="btn btn-g btn-xs" onclick="copyXML('receipt')">📋 Copy</button><button class="btn btn-ok btn-xs" onclick="dlXML('receipt')">⬇ Download XML</button></div>
+    </div>
+    <div class="xmlbody" id="xb-receipt"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PAYMENT ENTRY
+════════════════════════════════════════ -->
+<div class="page" id="pg-payment">
+  <div class="ptop">
+    <div class="ptitle-row">
+      <div class="ptitle">💸 Payment Entry</div>
+      <div class="psub">Record money paid out — cash / bank payments</div>
+    </div>
+    <div class="pacts">
+      <button class="btn btn-g" onclick="loadSample('payment')">📝 Sample</button>
+      <button class="btn btn-g" onclick="clearTable('payment')">🗑 Clear</button>
+      <button class="btn btn-p" onclick="doGenXML('payment')">⚡ Generate XML</button>
+    </div>
+  </div>
+  <div class="cfg">
+    <div class="fg"><label>Bank / Cash Account <span style="color:var(--rd)">*</span></label><input class="fi" id="payment-acct" placeholder="e.g. HDFC Bank Current A/c" value="HDFC Bank Current A/c" style="min-width:220px"></div>
+    <div class="fg"><label>Financial Year</label>
+      <select class="fsel" id="payment-fy"><option>FY 2030-31</option><option>FY 2029-30</option><option>FY 2028-29</option><option>FY 2027-28</option><option>FY 2026-27</option><option>FY 2025-26</option><option>FY 2024-25</option><option>FY 2023-24</option><option>FY 2022-23</option><option>FY 2021-22</option><option>FY 2020-21</option></select>
+    </div>
+    <div class="rpill" id="rp-payment">0 rows</div>
+  </div>
+  <div class="rgen-panel" id="rgen-payment">
+    <div class="rgen-title">🎲 Random Entry Generator</div>
+    <div class="rgen-group">
+      <label>Entries</label>
+      <input type="number" id="payment-rgen-count" value="5" min="1" max="500" style="width:80px">
+    </div>
+    <div class="rgen-divider"></div>
+    <div class="rgen-group">
+      <label>Amount From</label>
+      <input type="number" id="payment-rgen-amin" value="1000" min="0">
+    </div>
+    <div class="rgen-group">
+      <label>Amount To</label>
+      <input type="number" id="payment-rgen-amax" value="100000" min="0">
+    </div>
+    <div class="rgen-divider"></div>
+    <div class="rgen-group">
+      <label>Date Mode</label>
+      <div class="rgen-radios">
+        <label><input type="radio" name="payment-dmode" value="range" checked onchange="rgenToggleDateMode('payment')"> Random Range</label>
+        <label><input type="radio" name="payment-dmode" value="std" onchange="rgenToggleDateMode('payment')"> Same Day Monthly</label>
+      </div>
+    </div>
+    <div class="rgen-group" id="payment-rgen-range-from">
+      <label>Date From</label>
+      <input type="date" id="payment-rgen-dfrom" value="2025-04-01">
+    </div>
+    <div class="rgen-group" id="payment-rgen-range-to">
+      <label>Date To</label>
+      <input type="date" id="payment-rgen-dto" value="2026-03-31">
+    </div>
+    <div class="rgen-group rgen-std-day" id="payment-rgen-std-wrap">
+      <label>Day of Month</label>
+      <input type="number" id="payment-rgen-stdday" value="1" min="1" max="28" style="width:70px">
+    </div>
+    <div class="rgen-group rgen-std-day" id="payment-rgen-std-mfrom">
+      <label>Month From</label>
+      <input type="date" id="payment-rgen-mfrom" value="2025-04-01">
+    </div>
+    <div class="rgen-group rgen-std-day" id="payment-rgen-std-mto">
+      <label>Month To</label>
+      <input type="date" id="payment-rgen-mto" value="2026-03-01">
+    </div>
+    <div class="rgen-group" style="justify-content:flex-end">
+      <button class="btn btn-p" style="margin-top:auto" onclick="rgenGenerate('payment')">⚡ Generate Entries</button>
+    </div>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th class="center">#</th>
+        <th>Date <span style="color:var(--rd)">*</span></th>
+        <th>Voucher No</th>
+        <th>Ref No</th>
+        <th>Party / Ledger (Dr) <span style="color:var(--rd)">*</span></th>
+        <th class="num">Amount (Cr) <span style="color:var(--rd)">*</span></th>
+        <th>Narration</th>
+        <th>Bill Ref No</th>
+        <th>Cost Centre</th>
+        <th>Transaction Type</th>
+        <th>Instrument No</th>
+        <th>Instrument Date</th>
+        <th></th>
+      </tr></thead>
+      <tbody id="tb-payment"></tbody>
+    </table>
+  </div>
+  <button class="addbtn" onclick="addRow('payment')">＋ Add Row</button>
+  <div class="xmlbox" id="xml-payment">
+    <div class="xmlhdr"><span class="xmlhdr-t">📄 Tally XML Preview</span>
+      <div style="display:flex;gap:6px"><button class="btn btn-g btn-xs" onclick="copyXML('payment')">📋 Copy</button><button class="btn btn-ok btn-xs" onclick="dlXML('payment')">⬇ Download XML</button></div>
+    </div>
+    <div class="xmlbody" id="xb-payment"></div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+'use strict';
+// ══════════════════════════════════════════
+// THEME
+// ══════════════════════════════════════════
+function setTheme(t){
+  document.body.setAttribute('data-theme',t);
+  document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  try{localStorage.setItem('tt-theme',t)}catch(e){}
+}
+(()=>{try{const s=localStorage.getItem('tt-theme');if(s)setTheme(s)}catch(e){}})();
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+const PAGES=['bank','all','sales','purch','ledger','receipt','payment'];
+function goPage(m){
+  PAGES.forEach(id=>{
+    document.getElementById('pg-'+id)?.classList.toggle('on',id===m);
+  });
+  document.querySelectorAll('.nbtn').forEach(b=>b.classList.toggle('on',b.getAttribute('onclick')===`goPage('${m}')`));
+  clearStatus();
+}
+
+// ══════════════════════════════════════════
+// STATUS
+// ══════════════════════════════════════════
+let _stTimer;
+function showStatus(msg,type='in'){
+  const el=document.getElementById('status');
+  el.className='status on '+type;
+  el.textContent=msg;
+  clearTimeout(_stTimer);
+  _stTimer=setTimeout(()=>el.classList.remove('on'),5500);
+}
+function clearStatus(){document.getElementById('status').classList.remove('on')}
+
+// ══════════════════════════════════════════
+// XML STORAGE
+// ══════════════════════════════════════════
+const xmlStore={};
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+const esc=s=>{if(s==null||s==='')return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+const pad=n=>String(n).padStart(2,'0');
+
+function toTallyDate(v){
+  if(!v)return'';
+  if(typeof v==='number'){
+    // Excel serial
+    const d=new Date(Math.round((v-25569)*86400*1000));
+    return`${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}`;
+  }
+  const s=String(v).trim();
+  if(/^\d{8}$/.test(s))return s;
+  // DD-MM-YYYY or DD/MM/YYYY
+  let m=s.match(/^(\d{1,2})[-\/\.](\d{1,2})[-\/\.](\d{2,4})$/);
+  if(m){const y=m[3].length===2?'20'+m[3]:m[3];return`${y}${pad(m[2])}${pad(m[1])}`}
+  // YYYY-MM-DD
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m)return`${m[1]}${m[2]}${m[3]}`;
+  // Try Date constructor
+  const d=new Date(s);
+  if(!isNaN(d))return`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+  return s;
+}
+
+function displayDate(v){
+  const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  if(!v)return'';
+  let day,mon,yr;
+  if(typeof v==='number'){
+    const d=new Date(Math.round((v-25569)*86400*1000));
+    day=d.getUTCDate();mon=d.getUTCMonth();yr=d.getUTCFullYear();
+  }else{
+    const s=String(v).trim();
+    if(/^\d{1,2}-[A-Za-z]{3}-\d{2}$/.test(s))return s;
+    let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(m){day=+m[3];mon=+m[2]-1;yr=+m[1];}
+    else{m=s.match(/^(\d{1,2})[\-\/\.](\d{1,2})[\-\/\.](\d{2,4})$/);
+      if(m){day=+m[1];mon=+m[2]-1;yr=m[3].length===2?2000+ +m[3]:+m[3];}
+      else{const d=new Date(s);if(!isNaN(d)){day=d.getDate();mon=d.getMonth();yr=d.getFullYear();}else return s;}}
+  }
+  return day+'-'+MN[mon]+'-'+String(yr).slice(-2);
+}
+
+const nz=v=>(v==null||v===''||String(v).trim()==='')?'':String(v).trim();
+const flt=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n};
+
+function cellVal(row,i){
+  if(!row||!row.cells[i])return'';
+  const el=row.cells[i].querySelector('input,select');
+  return el?el.value.trim():'';
+}
+
+// ══════════════════════════════════════════
+// ROW BUILDERS
+// ══════════════════════════════════════════
+const VTYPES=['Journal','Sales','Purchase','Payment','Receipt','Contra','Debit Note','Credit Note'];
+const BVTYPES=['Payment','Receipt','Contra'];
+const TXTYPES=['','Cheque','DD','Electronic','NEFT','RTGS','IMPS','Transfer'];
+const DRCR=['Dr','Cr'];
+const GSTTYPES=['','Regular','Composition','Consumer','Overseas','Unknown'];
+const YESNO=['No','Yes'];
+
+function mkInp(v,cls,ph,type='text'){
+  const val=esc(v??'');
+  return`<input type="${type}" class="ti ${cls}" placeholder="${ph}" value="${val}">`
+}
+function mkNum(v,cls='w90'){
+  const val=(v!=null&&v!=='')?flt(v):'';
+  return`<input type="number" step="0.01" class="ti ${cls}" placeholder="0" value="${val===''?'':val}">`
+}
+function mkSel(opts,def,cls='w90'){
+  const os=opts.map(o=>`<option${o===def?' selected':''}>${esc(o)}</option>`).join('');
+  return`<select class="ts ${cls}">${os}</select>`
+}
+
+// ── BANK ROW: cols match template exactly
+function bankRowHTML(n,d={}){
+  return`
+  <td>${n}</td>
+  <td>${mkInp(d.date,'w110','DD-MM-YYYY')}</td>
+  <td>${mkInp(d.narr,'w190','Narration')}</td>
+  <td>${mkNum(d.pay,'w90')}</td>
+  <td>${mkNum(d.rct,'w90')}</td>
+  <td>${mkInp(d.led2,'w190','Ledger name')}</td>
+  <td>${mkSel(BVTYPES,d.vtype||'Payment','w90')}</td>
+  <td>${mkInp(d.bref,'w110','Bill Ref No')}</td>
+  <td>${mkInp(d.cc,'w110','Cost Centre')}</td>
+  <td>${mkInp(d.vno,'w70','Vch No')}</td>
+  <td>${mkSel(TXTYPES,d.txtype||'','w110')}</td>
+  <td>${mkInp(d.instrno,'w110','Chq/DD/Txn No')}</td>
+  <td>${mkInp(d.instrdt,'w110','DD-MM-YYYY')}</td>
+  <td><button class="delbtn" onclick="delRow(this,'bank')">✕</button></td>`
+}
+
+// ── ALL TRANSACTIONS ROW: 10 ledger groups (Ledger|Effect|Amount)
+function allRowHTML(n,d={}){
+  let ledCols='';
+  for(let i=1;i<=10;i++){
+    ledCols+=`<td>${mkInp(d['l'+i],'w160','Ledger '+(i===1?'(required)':i))}</td>
+    <td>${mkSel(DRCR,d['e'+i]||'Dr','w60')}</td>
+    <td>${mkNum(d['a'+i],'w90')}</td>`;
+  }
+  return`
+  <td>${n}</td>
+  <td>${mkInp(d.date,'w110','DD-MM-YYYY')}</td>
+  <td>${mkSel(VTYPES,d.vtype||'Journal','w110')}</td>
+  <td>${mkInp(d.ref,'w110','Ref/Invoice No')}</td>
+  <td>${mkInp(d.vno,'w70','Vch No')}</td>
+  <td>${mkInp(d.narr,'w190','Narration')}</td>
+  ${ledCols}
+  <td><button class="delbtn" onclick="delRow(this,'all')">✕</button></td>`
+}
+
+// ── SALES ROW: all 14 ledger amount columns matching the Excel template exactly
+// DOM cell positions: 0=#, 1=date, 2=vno, 3=ref, 4=party, 5=pamt,
+//   6=s0, 7=s5, 8=sg25, 9=cg25, 10=ig5, 11=s12, 12=cg6, 13=sg6,
+//   14=ig12, 15=s18, 16=cg9, 17=sg9, 18=ig18, 19=roff, 20=narr, 21=del
+const SALES_COLS=['s0','s5','sg25','cg25','ig5','s12','cg6','sg6','ig12','s18','cg9','sg9','ig18','roff'];
+
+function salesRowHTML(n,d={}){
+  const amts=SALES_COLS.map(k=>`<td>${mkNum(d[k],'w70')}</td>`).join('');
+  return`
+  <td>${n}</td>
+  <td>${mkInp(d.date,'w90','1-Apr-24')}</td>
+  <td>${mkInp(d.vno,'w70','S-001')}</td>
+  <td>${mkInp(d.ref,'w110','INV-001')}</td>
+  <td>${mkInp(d.party,'w190','Party name')}</td>
+  <td>${mkNum(d.pamt,'w90')}</td>
+  ${amts}
+  <td>${mkInp(d.narr,'w160','Narration')}</td>
+  <td><button class="delbtn" onclick="delRow(this,'sales')">✕</button></td>`
+}
+
+// ── PURCHASE ROW: Party (Name+Effect+Amount) + Ledger2..8 groups
+function purchRowHTML(n,d={}){
+  let ledCols='';
+  for(let i=2;i<=8;i++){
+    ledCols+=`<td>${mkInp(d['l'+i],'w160','Ledger '+i)}</td>
+    <td>${mkSel(DRCR,d['e'+i]||'Dr','w60')}</td>
+    <td>${mkNum(d['a'+i],'w90')}</td>`;
+  }
+  return`
+  <td>${n}</td>
+  <td>${mkInp(d.date,'w110','DD-MM-YYYY')}</td>
+  <td>${mkInp(d.vno,'w70','P-001')}</td>
+  <td>${mkInp(d.ref,'w110','Bill No')}</td>
+  <td>${mkInp(d.narr,'w190','Narration')}</td>
+  <td>${mkInp(d.party,'w190','Supplier name')}</td>
+  <td>${mkSel(DRCR,d.e1||'Cr','w60')}</td>
+  <td>${mkNum(d.a1,'w90')}</td>
+  ${ledCols}
+  <td><button class="delbtn" onclick="delRow(this,'purch')">✕</button></td>`
+}
+
+// ── LEDGER ROW: exact template columns
+function ledgerRowHTML(n,d={}){
+  return`
+  <td>${n}</td>
+  <td>${mkInp(d.name,'w190','Ledger name')}</td>
+  <td>${mkInp(d.grp,'w190','e.g. Sundry Debtors')}</td>
+  <td>${mkNum(d.opb,'w90')}</td>
+  <td>${mkSel(YESNO,d.bw||'No','w70')}</td>
+  <td>${mkNum(d.cp,'w70')}</td>
+  <td>${mkSel(YESNO,d.cc||'No','w70')}</td>
+  <td>${mkInp(d.pan,'w110','PAN (10 chars)')}</td>
+  <td>${mkSel(GSTTYPES,d.gt||'','w110')}</td>
+  <td>${mkInp(d.gstin,'w190','15-digit GSTIN')}</td>
+  <td>${mkInp(d.mname,'w190','Mailing name')}</td>
+  <td>${mkInp(d.addr,'w220','Address')}</td>
+  <td>${mkInp(d.state,'w110','State')}</td>
+  <td>${mkInp(d.country||'India','w110','Country')}</td>
+  <td>${mkNum(d.pin,'w70')}</td>
+  <td>${mkInp(d.contact,'w130','Contact person')}</td>
+  <td>${mkNum(d.mob,'w110')}</td>
+  <td>${mkInp(d.email,'w190','Email')}</td>
+  <td><button class="delbtn" onclick="delRow(this,'ledger')">✕</button></td>`
+}
+
+// ══════════════════════════════════════════
+// ADD / DELETE / RENUMBER
+// ══════════════════════════════════════════
+function receiptRowHTML(n,d={}){
+  return`
+  <td>${n}</td>
+  <td>${mkInp(d.date,'w90','1-Apr-24')}</td>
+  <td>${mkInp(d.vno,'w70','RV-001')}</td>
+  <td>${mkInp(d.ref,'w110','INV-001')}</td>
+  <td>${mkInp(d.party,'w190','Party / Ledger name')}</td>
+  <td>${mkNum(d.amt,'w90')}</td>
+  <td>${mkInp(d.narr,'w190','Narration')}</td>
+  <td>${mkInp(d.bref,'w110','Bill Ref No')}</td>
+  <td>${mkInp(d.cc,'w110','Cost Centre')}</td>
+  <td>${mkSel(TXTYPES,d.txtype||'','w110')}</td>
+  <td>${mkInp(d.instrno,'w110','Chq/DD/Txn No')}</td>
+  <td>${mkInp(d.instrdt,'w90','1-Apr-24')}</td>
+  <td><button class="delbtn" onclick="delRow(this,'receipt')">✕</button></td>`
+}
+
+function paymentRowHTML(n,d={}){
+  return`
+  <td>${n}</td>
+  <td>${mkInp(d.date,'w90','1-Apr-24')}</td>
+  <td>${mkInp(d.vno,'w70','PV-001')}</td>
+  <td>${mkInp(d.ref,'w110','BILL-001')}</td>
+  <td>${mkInp(d.party,'w190','Party / Ledger name')}</td>
+  <td>${mkNum(d.amt,'w90')}</td>
+  <td>${mkInp(d.narr,'w190','Narration')}</td>
+  <td>${mkInp(d.bref,'w110','Bill Ref No')}</td>
+  <td>${mkInp(d.cc,'w110','Cost Centre')}</td>
+  <td>${mkSel(TXTYPES,d.txtype||'','w110')}</td>
+  <td>${mkInp(d.instrno,'w110','Chq/DD/Txn No')}</td>
+  <td>${mkInp(d.instrdt,'w90','1-Apr-24')}</td>
+  <td><button class="delbtn" onclick="delRow(this,'payment')">✕</button></td>`
+}
+
+const ROW_FNS={bank:bankRowHTML,all:allRowHTML,sales:salesRowHTML,purch:purchRowHTML,ledger:ledgerRowHTML,receipt:receiptRowHTML,payment:paymentRowHTML};
+
+function addRow(mode,data={}){
+  const tb=document.getElementById('tb-'+mode);
+  const tr=document.createElement('tr');
+  tr.innerHTML=ROW_FNS[mode](tb.rows.length+1,data);
+  tb.appendChild(tr);
+  updatePill(mode);
+  return tr;
+}
+
+function delRow(btn,mode){
+  btn.closest('tr').remove();
+  renumber(mode);
+  updatePill(mode);
+}
+
+function renumber(mode){
+  Array.from(document.getElementById('tb-'+mode).rows).forEach((r,i)=>{if(r.cells[0])r.cells[0].textContent=i+1});
+}
+
+function updatePill(mode){
+  const n=document.getElementById('tb-'+mode).rows.length;
+  const rp=document.getElementById('rp-'+mode);
+  if(rp)rp.textContent=n+(n===1?' row':' rows');
+  const nc=document.getElementById('nc-'+mode);
+  if(nc)nc.textContent=n;
+}
+
+function clearTable(mode){
+  document.getElementById('tb-'+mode).innerHTML='';
+  document.getElementById('xml-'+mode).classList.remove('on');
+  updatePill(mode);
+  showStatus('Cleared','in');
+}
+
+// Build sub-header rows for All and Purchase
+(()=>{
+  // All Transactions: 10 ledger groups, each needs Name|Effect|Amount
+  const allSH=document.getElementById('all-subhdr');
+  if(allSH){
+    for(let i=1;i<=10;i++){
+      ['Name','Effect','Amount'].forEach(lbl=>{
+        const th=document.createElement('th');
+        th.textContent=lbl;
+        if(lbl==='Amount')th.className='num';
+        allSH.appendChild(th);
+      });
+    }
+  }
+  // Purchase: Party group + 7 extra ledger groups
+  const pSH=document.getElementById('purch-subhdr');
+  if(pSH){
+    ['Name','Effect','Amount'].forEach(lbl=>{
+      const th=document.createElement('th');
+      th.textContent='Party '+lbl;
+      if(lbl==='Amount')th.className='num';
+      pSH.appendChild(th);
+    });
+    for(let i=2;i<=8;i++){
+      ['Name','Effect','Amount'].forEach(lbl=>{
+        const th=document.createElement('th');
+        th.textContent=lbl;
+        if(lbl==='Amount')th.className='num';
+        pSH.appendChild(th);
+      });
+    }
+  }
+})();
+
+// ══════════════════════════════════════════
+// EXCEL FILE UPLOAD → PARSE → FILL TABLE
+// ══════════════════════════════════════════
+function uploadFile(evt,mode){
+  const file=evt.target.files[0];
+  if(!file){return}
+  showStatus('Reading "'+file.name+'"…','in');
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array',raw:true,cellDates:false});
+      const wsName='Tally Tools';
+      if(!wb.Sheets[wsName]){showStatus('Sheet "Tally Tools" not found in this file','er');return}
+      const ws=wb.Sheets[wsName];
+      const data=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:false});
+      clearTable(mode);
+      let loaded=0;
+      if(mode==='bank')   loaded=parseBankData(data);
+      if(mode==='all')    loaded=parseAllData(data);
+      if(mode==='sales')  loaded=parseSalesData(data);
+      if(mode==='purch')  loaded=parsePurchData(data);
+      if(mode==='ledger') loaded=parseLedgerData(data);
+      if(loaded===0){showStatus('No data rows found. Try the Sample button to see expected format.','er')}
+      else{showStatus(`✓ Loaded ${loaded} row${loaded===1?'':'s'} from "${file.name}"`, 'ok')}
+    }catch(err){
+      showStatus('Error reading file: '+err.message,'er');
+      console.error(err);
+    }
+    evt.target.value='';
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// Find the header row index (contains 'S No' or 'Date' + 'Narration'/'Ledger Name')
+function findHeaderRow(data){
+  for(let i=0;i<Math.min(data.length,12);i++){
+    const r=data[i];
+    if(!r)continue;
+    const str=r.map(c=>String(c||'')).join('|');
+    if(str.includes('S No')||str.includes('Date')&&(str.includes('Narration')||str.includes('Ledger Name')))return i;
+  }
+  return 4; // fallback
+}
+
+// ── BANK PARSE
+// Template_Bank_Transactions_Version_2_0.xlsm — Sheet: "Tally Tools"
+// Row 2 (idx 1), Col C (idx 2) = FY value entered by user (e.g. "FY 2024-25")
+// Row 3 (idx 2), Col C (idx 2) = Bank A/c name entered by user (e.g. "HDFC Bank Current A/c")
+// Header row (idx 4): S No | Date | Narration | Payments | Receipts | Second Ledger | Voucher Type | Error | Bill Ref No | Cost Centre | Voucher No | Transaction Type | Instrument No. | Instrument date
+// Data cols (0-based after header): 0=SNo, 1=Date, 2=Narr, 3=Pay, 4=Rct, 5=Led2, 6=VType, 7=Error(skip), 8=BRef, 9=CC, 10=VNo, 11=TxType, 12=InstrNo, 13=InstrDt
+function parseBankData(data){
+  // ── Auto-read Bank A/c name from template cell C3 (row index 2, col index 2)
+  const templateBankAc = data[2]?.[2] ? nz(String(data[2][2])) : '';
+  if(templateBankAc && templateBankAc.length > 1 && !templateBankAc.includes('=')){
+    document.getElementById('bank-acct').value = templateBankAc;
+  }
+  // ── Auto-read Financial Year from template cell C2 (row index 1, col index 2)
+  const templateFY = data[1]?.[2] ? nz(String(data[1][2])) : '';
+  if(templateFY && templateFY.startsWith('FY')){
+    const fySelect=document.getElementById('bank-fy');
+    const opt=Array.from(fySelect.options).find(o=>o.value===templateFY||o.text===templateFY);
+    if(opt) fySelect.value=opt.value;
+  }
+  const hdr=findHeaderRow(data);
+  let count=0;
+  for(let i=hdr+1;i<data.length;i++){
+    const r=data[i];
+    if(!r)continue;
+    // Skip rows with no user data (Date OR Payments OR Receipts must be present)
+    if(!r[1]&&!r[3]&&!r[4])continue;
+    // Skip XML envelope/formula artifact rows
+    if(String(r[0]||'').includes('ENVELOPE')||String(r[1]||'').includes('<'))continue;
+    const d={
+      date:displayDate(r[1]),narr:nz(r[2]),
+      pay:flt(r[3])||'',rct:flt(r[4])||'',
+      led2:nz(r[5]),vtype:nz(r[6])||'Payment',
+      bref:nz(r[8]),cc:nz(r[9]),vno:nz(r[10]),
+      txtype:nz(r[11]),instrno:nz(r[12]),instrdt:displayDate(r[13])
+    };
+    if(!d.date&&!d.pay&&!d.rct&&!d.led2)continue;
+    addRow('bank',d);count++;
+  }
+  return count;
+}
+
+// ── ALL TRANSACTIONS PARSE
+// Fixed layout: Row 1=Title, Row 2=blank, Row 3=FY, Row 4=blank, Row 5=Header, Row 6+ = DATA
+// Col (0-based): 3=SNo, 4=Date, 5=VoucherType, 6=RefNo, 7=VoucherNo, 8=Narration,
+//                9=Ledger1, 10=Effect1, 11=Amt1 ... repeats every 3 cols (up to Ledger 15)
+function parseAllData(data){
+  const DATA_START=5; // data always begins at row 6 (index 5, 0-based) — no dynamic header search
+  let count=0;
+  for(let i=DATA_START;i<data.length;i++){
+    const r=data[i];
+    if(!r)continue;
+    // Skip rows with no S No, or XML envelope/footer rows
+    const sno=nz(r[3]);
+    if(!sno||isNaN(Number(sno)))continue; // skip blank or non-numeric SNo (header rows)
+    const dateVal=r[4];
+    if(!dateVal&&!nz(r[9]))continue;
+    const d={date:displayDate(dateVal),vtype:nz(r[5])||'Journal',ref:nz(r[6]),vno:nz(r[7]),narr:nz(r[8])};
+    for(let j=1;j<=10;j++){
+      const base=9+(j-1)*3;
+      d['l'+j]=nz(r[base]);
+      d['e'+j]=(nz(r[base+1])||'Dr').replace(/\.$/,'').trim(); // normalise 'Dr.' → 'Dr', 'Cr.' → 'Cr'
+      d['a'+j]=flt(r[base+2])||'';
+    }
+    if(!d.date&&!d.l1)continue;
+    addRow('all',d);count++;
+  }
+  return count;
+}
+
+// ── SALES PARSE
+// Excel col layout (0-based idx):
+//   3=SNo, 4=Date, 5=VNo, 6=Ref, 7=Party, 8=PartyAmt
+//   9=Sales0%, 10=Sales5%, 11=SGST2.5%, 12=CGST2.5%, 13=IGST5%,
+//   14=Sales12%, 15=CGST6%, 16=SGST6%, 17=IGST12%,
+//   18=Sales18%, 19=CGST9%, 20=SGST9%, 21=IGST18%, 22=RoundOff, 23=Narration
+// Row 4 (idx 4) has the actual ledger names — auto-populate editable header inputs
+function parseSalesData(data){
+  // ── Auto-read ledger names from Excel Row 5 (idx 4) cols 9-22 → update header inputs
+  const ledgerNameCols=[9,10,11,12,13,14,15,16,17,18,19,20,21,22];
+  if(data[4]){
+    ledgerNameCols.forEach((ci,i)=>{
+      const v=nz(String(data[4][ci]||''));
+      if(v){const el=document.getElementById('sled-'+i);if(el)el.value=v;}
+    });
+  }
+  const DATA_START=6;
+  let count=0;
+  for(let i=DATA_START;i<data.length;i++){
+    const r=data[i];
+    if(!r)continue;
+    const sno=nz(r[3]);
+    if(!sno||isNaN(Number(sno)))continue;
+    if(!r[4]&&!r[8])continue;
+    const d={
+      date:displayDate(r[4]),vno:nz(r[5]),ref:nz(r[6]),
+      party:nz(r[7]),pamt:Math.abs(flt(r[8]))||'',
+      s0:Math.abs(flt(r[9]))||'',
+      s5:Math.abs(flt(r[10]))||'',
+      sg25:Math.abs(flt(r[11]))||'',
+      cg25:Math.abs(flt(r[12]))||'',
+      ig5:Math.abs(flt(r[13]))||'',
+      s12:Math.abs(flt(r[14]))||'',
+      cg6:Math.abs(flt(r[15]))||'',
+      sg6:Math.abs(flt(r[16]))||'',
+      ig12:Math.abs(flt(r[17]))||'',
+      s18:Math.abs(flt(r[18]))||'',
+      cg9:Math.abs(flt(r[19]))||'',
+      sg9:Math.abs(flt(r[20]))||'',
+      ig18:Math.abs(flt(r[21]))||'',
+      roff:flt(r[22])||'',
+      narr:nz(r[23])
+    };
+    if(!d.party&&!d.pamt)continue;
+    addRow('sales',d);count++;
+  }
+  return count;
+}
+
+// ── PURCHASE PARSE
+// Fixed layout: Row 1=Title, Row 2=blank, Row 3=FY, Row 4=blank, Row 5=Header, Row 6+ = DATA
+// Col (0-based): 3=SNo, 4=Date, 5=VNo, 6=Ref, 7=Narr, 8=Party, 9=Eff1, 10=Amt1,
+//                11=Ledger2, 12=Eff2, 13=Amt2 ... repeats every 3 cols
+function parsePurchData(data){
+  const DATA_START=6; // data begins at row 7 (index 6, 0-based) for Purchase template
+  let count=0;
+  for(let i=DATA_START;i<data.length;i++){
+    const r=data[i];
+    if(!r)continue;
+    const sno=nz(r[3]);
+    if(!sno||isNaN(Number(sno)))continue; // skip blank or non-numeric SNo (header rows)
+    if(!r[4]&&!r[8])continue;
+    const d={
+      date:displayDate(r[4]),vno:nz(r[5]),ref:nz(r[6]),
+      narr:nz(r[7]),party:nz(r[8]),
+      e1:nz(r[9])||'Cr',a1:Math.abs(flt(r[10]))||''
+    };
+    for(let j=2;j<=8;j++){
+      const base=8+(j-1)*3;
+      d['l'+j]=nz(r[base]);
+      d['e'+j]=nz(r[base+1])||'Dr';
+      d['a'+j]=Math.abs(flt(r[base+2]))||'';
+    }
+    if(!d.party&&!d.a1)continue;
+    addRow('purch',d);count++;
+  }
+  return count;
+}
+
+// ── LEDGER PARSE
+// Header: S No | Ledger Name | Group | Op Bal | Bill Wise? | Credit Period | Cost Centre? | PAN | GST Regn Type | GSTIN | Mailing Name | Address | State | Country | Pincode | Contact Person | Mobile Number | Email ID
+// Col 2=SNo, 3=Name, 4=Group, 5=OpBal, 6=BillWise, 7=CrPeriod, 8=CostCentre, 9=PAN, 10=GSTType, 11=GSTIN, 12=MName, 13=Addr, 14=State, 15=Country, 16=Pincode, 17=Contact, 18=Mobile, 19=Email
+function parseLedgerData(data){
+  const hdr=findHeaderRow(data);
+  let count=0;
+  for(let i=hdr+1;i<data.length;i++){
+    const r=data[i];
+    if(!r)continue;
+    // r[3]=SNo (cols 0-2 are blank/Header/Footer xml)
+    const sno=nz(r[3]);
+    if(!sno||isNaN(Number(sno)))continue;
+    const name=nz(r[4]);
+    if(!name)continue;
+    const d={
+      name,grp:nz(r[5]),opb:flt(r[6])||'',
+      bw:nz(r[7])||'No',cp:nz(r[8])||'',
+      cc:nz(r[9])||'No',pan:nz(r[10]),
+      gt:nz(r[11]),gstin:nz(r[12]),
+      mname:nz(r[13]),addr:nz(r[14]),
+      state:nz(r[15]),country:nz(r[16])||'India',
+      pin:nz(r[17]),contact:nz(r[18]),
+      mob:nz(r[19]),email:nz(r[20])
+    };
+    addRow('ledger',d);count++;
+  }
+  return count;
+}
+
+// ══════════════════════════════════════════
+// SAMPLE DATA
+// ══════════════════════════════════════════
+function loadSample(mode){
+  clearTable(mode);
+  if(mode==='bank'){
+    addRow('bank',{date:'01-04-2024',narr:'Rent paid April 2024',pay:25000,led2:'Office Rent A/c',vtype:'Payment',bref:'RENT-APR24',vno:'PV-001',txtype:'NEFT',instrno:'NEFT123'});
+    addRow('bank',{date:'05-04-2024',narr:'Sale collection from ABC Ltd',rct:85000,led2:'ABC Ltd',vtype:'Receipt',bref:'INV-001',vno:'RV-001'});
+    addRow('bank',{date:'10-04-2024',narr:'Cash withdrawal for petty cash',pay:10000,led2:'Cash',vtype:'Contra',vno:'CO-001',txtype:'Cheque',instrno:'CHQ-001'});
+    addRow('bank',{date:'15-04-2024',narr:'Electricity bill MSEDCL',pay:8500,led2:'Electricity Expenses',vtype:'Payment',bref:'EB-APR24',vno:'PV-002'});
+  }else if(mode==='all'){
+    addRow('all',{date:'01-04-2024',vtype:'Sales',ref:'INV-001',vno:'S-001',narr:'Sale to ABC Ltd',l1:'ABC Ltd',e1:'Dr',a1:59000,l2:'Sales @ 18%',e2:'Cr',a2:50000,l3:'CGST Output @ 9%',e3:'Cr',a3:4500,l4:'SGST Output @ 9%',e4:'Cr',a4:4500});
+    addRow('all',{date:'02-04-2024',vtype:'Purchase',ref:'BILL-001',vno:'P-001',narr:'Purchase from XYZ',l1:'Purchases @ 18%',e1:'Dr',a1:50000,l2:'CGST Input @ 9%',e2:'Dr',a2:4500,l3:'SGST Input @ 9%',e3:'Dr',a3:4500,l4:'XYZ Enterprises',e4:'Cr',a4:59000});
+    addRow('all',{date:'05-04-2024',vtype:'Journal',ref:'JV-001',vno:'J-001',narr:'Depreciation',l1:'Depreciation A/c',e1:'Dr',a1:12000,l2:'Plant & Machinery',e2:'Cr',a2:12000});
+  }else if(mode==='sales'){
+    addRow('sales',{date:'01-04-2024',vno:'S-001',ref:'INV-001',party:'ABC Pvt Ltd',pamt:59000,s18:50000,cg9:4500,sg9:4500,narr:'Being sale @ 18%'});
+    addRow('sales',{date:'02-04-2024',vno:'S-002',ref:'INV-002',party:'XYZ International',pamt:10600,s5:10000,sg25:250,cg25:250,ig5:100,narr:'Being sale @ 5%'});
+    addRow('sales',{date:'05-04-2024',vno:'S-003',ref:'INV-003',party:'Retailer Raj',pamt:14160,s12:12000,cg6:720,sg6:720,ig12:720,narr:'Being sale @ 12%'});
+    addRow('sales',{date:'08-04-2024',vno:'S-004',ref:'INV-004',party:'Exempt Customer',pamt:5000,s0:5000,narr:'Exempt / nil rated'});
+  }else if(mode==='purch'){
+    addRow('purch',{date:'01-04-2024',vno:'P-001',ref:'BILL-001',narr:'Raw material',party:'Supplier A Pvt Ltd',e1:'Cr',a1:59000,l2:'Purchases @ 18%',e2:'Dr',a2:50000,l3:'CGST Input @ 9%',e3:'Dr',a3:4500,l4:'SGST Input @ 9%',e4:'Dr',a4:4500});
+    addRow('purch',{date:'05-04-2024',vno:'P-002',ref:'INV-567',narr:'Office supplies',party:'Stationery World',e1:'Cr',a1:2360,l2:'Stationery Expenses',e2:'Dr',a2:2000,l3:'CGST Input @ 9%',e3:'Dr',a3:180,l4:'SGST Input @ 9%',e4:'Dr',a4:180});
+  }else if(mode==='ledger'){
+    addRow('ledger',{name:'ABC Pvt Ltd',grp:'Sundry Debtors',opb:50000,bw:'Yes',cp:30,pan:'AABCA1234Z',gt:'Regular',gstin:'07AABCA1234Z1Z5',mname:'ABC Private Limited',addr:'Plot 5, Connaught Place, New Delhi',state:'Delhi',country:'India',pin:110001,contact:'Rajesh Sharma',mob:9999999999,email:'accounts@abc.com'});
+    addRow('ledger',{name:'Supplier A Pvt Ltd',grp:'Sundry Creditors',opb:-40000,bw:'Yes',cp:15,pan:'AAXYZ5678M',gt:'Regular',gstin:'09AAXYZ5678M1Z3',state:'Uttar Pradesh',country:'India'});
+    addRow('ledger',{name:'HDFC Bank Current A/c',grp:'Bank Accounts',country:'India'});
+    addRow('ledger',{name:'Salary A/c',grp:'Indirect Expenses',country:'India'});
+    addRow('ledger',{name:'Office Rent A/c',grp:'Indirect Expenses',country:'India'});
+  }
+  showStatus('Sample data loaded for '+mode+'. Edit as needed, then Generate XML.','ok');
+}
+
+// ══════════════════════════════════════════
+// XML GENERATORS
+// ══════════════════════════════════════════
+function tallyHeader(report='Vouchers'){
+  return`<ENVELOPE>\n<HEADER>\n<TALLYREQUEST>Import Data</TALLYREQUEST>\n</HEADER>\n<BODY>\n<IMPORTDATA>\n<REQUESTDESC>\n<REPORTNAME>${report}</REPORTNAME>\n<STATICVARIABLES>\n<SVCURRENTCOMPANY/>\n</STATICVARIABLES>\n</REQUESTDESC>\n<REQUESTDATA>\n`;
+}
+function tallyFooter(){return`</REQUESTDATA>\n</IMPORTDATA>\n</BODY>\n</ENVELOPE>`}
+
+let _seq=1;
+function nextGUID(){return`tallytools-voucherentry-adhjadhh-${Date.now()}${_seq++}`}
+
+// ── BANK XML
+function genBankXML(rows){
+  const bankAc=esc(document.getElementById('bank-acct').value.trim()||'Bank Account');
+  let xml=tallyHeader('Vouchers');
+  rows.forEach(row=>{
+    const cv=i=>cellVal(row,i);
+    const date=toTallyDate(cv(1));
+    const narr=esc(cv(2));
+    const pay=parseFloat(cv(3))||0;
+    const rct=parseFloat(cv(4))||0;
+    const led2=esc(cv(5));
+    const vtEl=row.cells[6]?.querySelector('select');const vtype=vtEl?vtEl.value:'Payment';
+    const bref=esc(cv(7));
+    const cc=esc(cv(8));
+    const vno=esc(cv(9));
+    const txEl=row.cells[10]?.querySelector('select');const txtype=txEl?txEl.value:'';
+    const instrno=esc(cv(11));
+    const instrdt=toTallyDate(cv(12))||date;
+    const amt=pay>0?pay:rct;
+    if(!date||!amt)return;
+    // Payment=bank Cr(No); Receipt=bank Dr(Yes); Contra deposit(rct>0)=bank Dr(Yes); withdrawal(pay>0)=bank Cr(No)
+    let bankIsDeemed;
+    if(vtype==='Payment')      bankIsDeemed='No';
+    else if(vtype==='Receipt') bankIsDeemed='Yes';
+    else if(vtype==='Contra')  bankIsDeemed=rct>0?'Yes':'No';
+    else                       bankIsDeemed='No';
+    const led2IsDeemed=bankIsDeemed==='Yes'?'No':'Yes';
+    const bankAmt=bankIsDeemed==='Yes'?-amt:amt;
+    const led2Amt=led2IsDeemed==='Yes'?-amt:amt;
+    const g=nextGUID();
+    xml+=`<TALLYMESSAGE xmlns:UDF="TallyUDF">\n`;
+    xml+=`<VOUCHER REMOTEID="${g}" VCHTYPE="${esc(vtype)}" ACTION="Create">\n`;
+    xml+=`<DATE>${date}</DATE>\n<EFFECTIVEDATE>${date}</EFFECTIVEDATE>\n`;
+    xml+=`<VOUCHERTYPENAME>${esc(vtype)}</VOUCHERTYPENAME>\n<VOUCHERNUMBER>${vno}</VOUCHERNUMBER>\n<NARRATION>${narr}</NARRATION>\n`;
+    xml+=`<GUID>${g}</GUID>\n<ALTERID>${Date.now()}</ALTERID>\n`;
+    // First ledger = Bank account
+    xml+=`<ALLLEDGERENTRIES.LIST>\n<REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>\n`;
+    xml+=`<ISDEEMEDPOSITIVE>${bankIsDeemed}</ISDEEMEDPOSITIVE>\n`;
+    xml+=`<LEDGERNAME>${bankAc}</LEDGERNAME>\n<AMOUNT>${bankAmt}</AMOUNT>\n`;
+    if(bref)xml+=`<BILLALLOCATIONS.LIST>\n<n>${bref}</n>\n<BILLTYPE>New Ref</BILLTYPE>\n<AMOUNT>${bankAmt}</AMOUNT>\n</BILLALLOCATIONS.LIST>\n`;
+    if(cc)xml+=`<CATEGORYALLOCATIONS.LIST>\n<CATEGORY>Primary Cost Category</CATEGORY>\n<ISDEEMEDPOSITIVE>${bankIsDeemed}</ISDEEMEDPOSITIVE>\n<COSTCENTREALLOCATIONS.LIST>\n<n>${cc}</n>\n<AMOUNT>${bankAmt}</AMOUNT>\n</COSTCENTREALLOCATIONS.LIST>\n</CATEGORYALLOCATIONS.LIST>\n`;
+    if(txtype)xml+=`<BANKALLOCATIONS.LIST>\n<TRANSACTIONTYPE>${esc(txtype)}</TRANSACTIONTYPE>\n<INSTRUMENTNUMBER>${instrno}</INSTRUMENTNUMBER>\n<AMOUNT>${bankAmt}</AMOUNT>\n<INSTRUMENTDATE>${instrdt}</INSTRUMENTDATE>\n</BANKALLOCATIONS.LIST>\n`;
+    xml+=`</ALLLEDGERENTRIES.LIST>\n`;
+    // Second ledger
+    if(led2){
+      xml+=`<ALLLEDGERENTRIES.LIST>\n<REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>\n`;
+      xml+=`<ISDEEMEDPOSITIVE>${led2IsDeemed}</ISDEEMEDPOSITIVE>\n`;
+      xml+=`<LEDGERNAME>${led2}</LEDGERNAME>\n<AMOUNT>${led2Amt}</AMOUNT>\n</ALLLEDGERENTRIES.LIST>\n`;
+    }
+    xml+=`</VOUCHER>\n</TALLYMESSAGE>\n`;
+  });
+  return xml+tallyFooter();
+}
+
+// ── ALL TRANSACTIONS XML
+function genAllXML(rows){
+  let xml=tallyHeader('Vouchers');
+  rows.forEach(row=>{
+    const cv=i=>cellVal(row,i);
+    const date=toTallyDate(cv(1));
+    const vtEl=row.cells[2]?.querySelector('select');const vtype=vtEl?vtEl.value:'Journal';
+    const ref=esc(cv(3));const vno=esc(cv(4));const narr=esc(cv(5));
+    if(!date)return;
+    const g=nextGUID();
+    xml+=`<TALLYMESSAGE xmlns:UDF="TallyUDF">\n`;
+    xml+=`<VOUCHER REMOTEID="${g}" VCHTYPE="${esc(vtype)}" ACTION="Create">\n`;
+    xml+=`<DATE>${date}</DATE>\n<EFFECTIVEDATE>${date}</EFFECTIVEDATE>\n`;
+    xml+=`<VOUCHERTYPENAME>${esc(vtype)}</VOUCHERTYPENAME>\n<REFERENCE>${ref}</REFERENCE>\n`;
+    xml+=`<VOUCHERNUMBER>${vno}</VOUCHERNUMBER>\n<NARRATION>${narr}</NARRATION>\n`;
+    xml+=`<GUID>${g}</GUID>\n<ALTERID>${Date.now()}</ALTERID>\n`;
+    for(let i=1;i<=10;i++){
+      const base=5+(i-1)*3;
+      const led=esc(cellVal(row,base+1));
+      const effEl=row.cells[base+2]?.querySelector('select');const eff=effEl?effEl.value:'Dr';
+      const amt=parseFloat(cellVal(row,base+3))||0;
+      if(!led||!amt)continue;
+      const dp=eff==='Dr'?'Yes':'No';
+      xml+=`<ALLLEDGERENTRIES.LIST>\n<REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>\n`;
+      xml+=`<ISDEEMEDPOSITIVE>${dp}</ISDEEMEDPOSITIVE>\n`;
+      xml+=`<LEDGERNAME>${led}</LEDGERNAME>\n<AMOUNT>${dp==='Yes'?-amt:amt}</AMOUNT>\n</ALLLEDGERENTRIES.LIST>\n`;
+    }
+    xml+=`</VOUCHER>\n</TALLYMESSAGE>\n`;
+  });
+  return xml+tallyFooter();
+}
+
+// ── SALES XML  — exact ledger names matching template
+// Columns in row order: pamt | s0 | s5 | sg25 | cg25 | ig5 | s12 | cg6 | sg6 | ig12 | s18 | cg9 | sg9 | ig18 | roff
+// Corresponding template ledger names:
+// SALES_LED_NAMES is now read dynamically from editable header inputs #sled-0..#sled-13
+
+function genSalesXML(rows){
+  // Cell layout: 0=#, 1=date, 2=vno, 3=ref, 4=party, 5=pamt,
+  //   6=s0, 7=s5, 8=sg25, 9=cg25, 10=s12, 11=cg6, 12=sg6,
+  //   13=s18, 14=cg9, 15=sg9, 16=ig18, 17=roff, 18=narr, 19=delete
+  let xml=tallyHeader('Vouchers');
+  rows.forEach(row=>{
+    const cv=i=>cellVal(row,i);
+    const date=toTallyDate(cv(1));
+    const vno=esc(cv(2));const ref=esc(cv(3));const party=esc(cv(4));
+    const pamt=parseFloat(cv(5))||0;
+    const narrationCol=esc(cellVal(row,20)||''); // narration at col 20 (after 14 ledger amount cols)
+    if(!date||!party||!pamt)return;
+    const g=nextGUID();
+    xml+=`<TALLYMESSAGE xmlns:UDF="TallyUDF">\n`;
+    xml+=`<VOUCHER VCHTYPE="Sales" ACTION="Create">\n`;
+    xml+=`<ADDRESS.LIST TYPE="String">\n<ADDRESS></ADDRESS>\n</ADDRESS.LIST>\n`;
+    xml+=`<DATE>${date}</DATE>\n<REFERENCEDATE>${date}</REFERENCEDATE>\n<NARRATION>${narrationCol}</NARRATION>\n`;
+    xml+=`<PARTYNAME>${party}</PARTYNAME>\n<COUNTRYOFRESIDENCE>India</COUNTRYOFRESIDENCE>\n`;
+    xml+=`<PARTYLEDGERNAME>${party}</PARTYLEDGERNAME>\n<VOUCHERTYPENAME>Sales</VOUCHERTYPENAME>\n`;
+    xml+=`<REFERENCE>${ref}</REFERENCE>\n<VOUCHERNUMBER>${vno}</VOUCHERNUMBER>\n`;
+    xml+=`<VCHENTRYMODE>Accounting Invoice</VCHENTRYMODE>\n<PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW>\n<ISINVOICE>Yes</ISINVOICE>\n`;
+    xml+=`<PARTYMAILINGNAME>${party}</PARTYMAILINGNAME>\n<EFFECTIVEDATE>${date}</EFFECTIVEDATE>\n`;
+    xml+=`<BASICBUYERNAME>${party}</BASICBUYERNAME>\n`;
+    // Party ledger (Dr — ISDEEMEDPOSITIVE=Yes, AMOUNT negative)
+    xml+=`<LEDGERENTRIES.LIST>\n<LEDGERNAME>${party}</LEDGERNAME>\n<ISPARTYLEDGER>Yes</ISPARTYLEDGER>\n`;
+    xml+=`<ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>\n<AMOUNT>${-pamt}</AMOUNT>\n`;
+    if(ref)xml+=`<BILLALLOCATIONS.LIST>\n<n>${ref}</n>\n<BILLTYPE>New Ref</BILLTYPE>\n<AMOUNT>${-pamt}</AMOUNT>\n</BILLALLOCATIONS.LIST>\n`;
+    xml+=`</LEDGERENTRIES.LIST>\n`;
+    // Sales/Tax ledgers: 14 cols starting at cell 6, ledger names from editable header inputs
+    for(let ci=0;ci<14;ci++){
+      const rawAmt=parseFloat(cellVal(row,6+ci))||0;
+      if(!rawAmt)continue;
+      const ledEl=document.getElementById('sled-'+ci);
+      const ledName=esc(ledEl?ledEl.value.trim():'Ledger '+(ci+1));
+      xml+=`<LEDGERENTRIES.LIST>\n<ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>\n`;
+      xml+=`<LEDGERNAME>${ledName}</LEDGERNAME>\n<AMOUNT>${Math.abs(rawAmt)}</AMOUNT>\n</LEDGERENTRIES.LIST>\n`;
+    }
+    xml+=`</VOUCHER>\n</TALLYMESSAGE>\n`;
+  });
+  return xml+tallyFooter();
+}
+
+// ── RECEIPT XML
+function genReceiptXML(rows){
+  const acct=esc(document.getElementById('receipt-acct').value.trim()||'Bank Account');
+  let xml=tallyHeader('Vouchers');
+  rows.forEach(row=>{
+    const cv=i=>cellVal(row,i);
+    const date=toTallyDate(cv(1));
+    const vno=esc(cv(2));const ref=esc(cv(3));const party=esc(cv(4));
+    const amt=parseFloat(cv(5))||0;
+    const narr=esc(cv(6));const bref=esc(cv(7));const cc=esc(cv(8));
+    const txEl=row.cells[9]?.querySelector('select');const txtype=txEl?txEl.value:'';
+    const instrno=esc(cv(10));const instrdt=toTallyDate(cv(11))||date;
+    if(!date||!party||!amt)return;
+    const g=nextGUID();
+    xml+=`<TALLYMESSAGE xmlns:UDF="TallyUDF">\n`;
+    xml+=`<VOUCHER REMOTEID="${g}" VCHTYPE="Receipt" ACTION="Create">\n`;
+    xml+=`<DATE>${date}</DATE>\n<EFFECTIVEDATE>${date}</EFFECTIVEDATE>\n`;
+    xml+=`<VOUCHERTYPENAME>Receipt</VOUCHERTYPENAME>\n<VOUCHERNUMBER>${vno}</VOUCHERNUMBER>\n<NARRATION>${narr}</NARRATION>\n`;
+    xml+=`<GUID>${g}</GUID>\n<ALTERID>${Date.now()}</ALTERID>\n`;
+    // Bank/Cash — Dr (ISDEEMEDPOSITIVE=Yes, amount negative)
+    xml+=`<ALLLEDGERENTRIES.LIST>\n<REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>\n`;
+    xml+=`<ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>\n`;
+    xml+=`<LEDGERNAME>${acct}</LEDGERNAME>\n<AMOUNT>${-amt}</AMOUNT>\n`;
+    if(cc)xml+=`<CATEGORYALLOCATIONS.LIST>\n<CATEGORY>Primary Cost Category</CATEGORY>\n<ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>\n<COSTCENTREALLOCATIONS.LIST>\n<n>${cc}</n>\n<AMOUNT>${-amt}</AMOUNT>\n</COSTCENTREALLOCATIONS.LIST>\n</CATEGORYALLOCATIONS.LIST>\n`;
+    if(txtype)xml+=`<BANKALLOCATIONS.LIST>\n<TRANSACTIONTYPE>${esc(txtype)}</TRANSACTIONTYPE>\n<INSTRUMENTNUMBER>${instrno}</INSTRUMENTNUMBER>\n<AMOUNT>${-amt}</AMOUNT>\n<INSTRUMENTDATE>${instrdt}</INSTRUMENTDATE>\n</BANKALLOCATIONS.LIST>\n`;
+    xml+=`</ALLLEDGERENTRIES.LIST>\n`;
+    // Party — Cr (ISDEEMEDPOSITIVE=No, amount positive)
+    xml+=`<ALLLEDGERENTRIES.LIST>\n<REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>\n`;
+    xml+=`<ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>\n`;
+    xml+=`<LEDGERNAME>${party}</LEDGERNAME>\n<AMOUNT>${amt}</AMOUNT>\n`;
+    if(bref)xml+=`<BILLALLOCATIONS.LIST>\n<n>${bref}</n>\n<BILLTYPE>Agst Ref</BILLTYPE>\n<AMOUNT>${amt}</AMOUNT>\n</BILLALLOCATIONS.LIST>\n`;
+    xml+=`</ALLLEDGERENTRIES.LIST>\n`;
+    xml+=`</VOUCHER>\n</TALLYMESSAGE>\n`;
+  });
+  return xml+tallyFooter();
+}
+
+// ── PAYMENT XML
+function genPaymentXML(rows){
+  const acct=esc(document.getElementById('payment-acct').value.trim()||'Bank Account');
+  let xml=tallyHeader('Vouchers');
+  rows.forEach(row=>{
+    const cv=i=>cellVal(row,i);
+    const date=toTallyDate(cv(1));
+    const vno=esc(cv(2));const ref=esc(cv(3));const party=esc(cv(4));
+    const amt=parseFloat(cv(5))||0;
+    const narr=esc(cv(6));const bref=esc(cv(7));const cc=esc(cv(8));
+    const txEl=row.cells[9]?.querySelector('select');const txtype=txEl?txEl.value:'';
+    const instrno=esc(cv(10));const instrdt=toTallyDate(cv(11))||date;
+    if(!date||!party||!amt)return;
+    const g=nextGUID();
+    xml+=`<TALLYMESSAGE xmlns:UDF="TallyUDF">\n`;
+    xml+=`<VOUCHER REMOTEID="${g}" VCHTYPE="Payment" ACTION="Create">\n`;
+    xml+=`<DATE>${date}</DATE>\n<EFFECTIVEDATE>${date}</EFFECTIVEDATE>\n`;
+    xml+=`<VOUCHERTYPENAME>Payment</VOUCHERTYPENAME>\n<VOUCHERNUMBER>${vno}</VOUCHERNUMBER>\n<NARRATION>${narr}</NARRATION>\n`;
+    xml+=`<GUID>${g}</GUID>\n<ALTERID>${Date.now()}</ALTERID>\n`;
+    // Bank/Cash — Cr (ISDEEMEDPOSITIVE=No, amount positive)
+    xml+=`<ALLLEDGERENTRIES.LIST>\n<REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>\n`;
+    xml+=`<ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>\n`;
+    xml+=`<LEDGERNAME>${acct}</LEDGERNAME>\n<AMOUNT>${amt}</AMOUNT>\n`;
+    if(cc)xml+=`<CATEGORYALLOCATIONS.LIST>\n<CATEGORY>Primary Cost Category</CATEGORY>\n<ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>\n<COSTCENTREALLOCATIONS.LIST>\n<n>${cc}</n>\n<AMOUNT>${amt}</AMOUNT>\n</COSTCENTREALLOCATIONS.LIST>\n</CATEGORYALLOCATIONS.LIST>\n`;
+    if(txtype)xml+=`<BANKALLOCATIONS.LIST>\n<TRANSACTIONTYPE>${esc(txtype)}</TRANSACTIONTYPE>\n<INSTRUMENTNUMBER>${instrno}</INSTRUMENTNUMBER>\n<AMOUNT>${amt}</AMOUNT>\n<INSTRUMENTDATE>${instrdt}</INSTRUMENTDATE>\n</BANKALLOCATIONS.LIST>\n`;
+    xml+=`</ALLLEDGERENTRIES.LIST>\n`;
+    // Party — Dr (ISDEEMEDPOSITIVE=Yes, amount negative)
+    xml+=`<ALLLEDGERENTRIES.LIST>\n<REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>\n`;
+    xml+=`<ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>\n`;
+    xml+=`<LEDGERNAME>${party}</LEDGERNAME>\n<AMOUNT>${-amt}</AMOUNT>\n`;
+    if(bref)xml+=`<BILLALLOCATIONS.LIST>\n<n>${bref}</n>\n<BILLTYPE>Agst Ref</BILLTYPE>\n<AMOUNT>${-amt}</AMOUNT>\n</BILLALLOCATIONS.LIST>\n`;
+    xml+=`</ALLLEDGERENTRIES.LIST>\n`;
+    xml+=`</VOUCHER>\n</TALLYMESSAGE>\n`;
+  });
+  return xml+tallyFooter();
+}
+
+// ── PURCHASE XML
+function genPurchXML(rows){
+  let xml=tallyHeader('All Masters');
+  rows.forEach(row=>{
+    const cv=i=>cellVal(row,i);
+    const date=toTallyDate(cv(1));
+    const vno=esc(cv(2));const ref=esc(cv(3));const narr=esc(cv(4));const party=esc(cv(5));
+    const effEl=row.cells[6]?.querySelector('select');const e1=effEl?effEl.value:'Cr';
+    const a1=parseFloat(cv(7))||0;
+    if(!date||!party||!a1)return;
+    const dp1=e1==='Dr'?'Yes':'No';
+    const g=nextGUID();
+    xml+=`<TALLYMESSAGE xmlns:UDF="TallyUDF">\n`;
+    xml+=`<VOUCHER VCHTYPE="Purchase" ACTION="Create">\n`;
+    xml+=`<ADDRESS.LIST TYPE="String">\n<ADDRESS></ADDRESS>\n</ADDRESS.LIST>\n`;
+    xml+=`<DATE>${date}</DATE>\n<REFERENCEDATE>${date}</REFERENCEDATE>\n<NARRATION>${narr}</NARRATION>\n`;
+    xml+=`<PARTYNAME>${party}</PARTYNAME>\n<COUNTRYOFRESIDENCE>India</COUNTRYOFRESIDENCE>\n`;
+    xml+=`<PLACEOFSUPPLY>${esc(document.getElementById('purch-pos').value)||''}</PLACEOFSUPPLY>\n`;
+    xml+=`<PARTYLEDGERNAME>${party}</PARTYLEDGERNAME>\n<VOUCHERTYPENAME>Purchase</VOUCHERTYPENAME>\n`;
+    xml+=`<REFERENCE>${ref}</REFERENCE>\n<VOUCHERNUMBER>${vno}</VOUCHERNUMBER>\n`;
+    xml+=`<VCHENTRYMODE>Accounting Invoice</VCHENTRYMODE>\n<PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW>\n<ISINVOICE>Yes</ISINVOICE>\n`;
+    xml+=`<PARTYMAILINGNAME>${party}</PARTYMAILINGNAME>\n<EFFECTIVEDATE>${date}</EFFECTIVEDATE>\n`;
+    // Party ledger
+    xml+=`<LEDGERENTRIES.LIST>\n<LEDGERNAME>${party}</LEDGERNAME>\n<ISPARTYLEDGER>Yes</ISPARTYLEDGER>\n`;
+    xml+=`<ISDEEMEDPOSITIVE>${dp1}</ISDEEMEDPOSITIVE>\n<AMOUNT>${dp1==='Yes'?-a1:a1}</AMOUNT>\n`;
+    if(ref)xml+=`<BILLALLOCATIONS.LIST>\n<n>${ref}</n>\n<BILLTYPE>New Ref</BILLTYPE>\n<AMOUNT>${dp1==='Yes'?-a1:a1}</AMOUNT>\n</BILLALLOCATIONS.LIST>\n`;
+    xml+=`</LEDGERENTRIES.LIST>\n`;
+    // Additional ledgers 2-8
+    for(let i=2;i<=8;i++){
+      const base=6+(i-2)*3;
+      const led=esc(cellVal(row,base+2));
+      const effEl2=row.cells[base+3]?.querySelector('select');const e2=effEl2?effEl2.value:'Dr';
+      const a2=parseFloat(cellVal(row,base+4))||0;
+      if(!led||!a2)continue;
+      const dp2=e2==='Dr'?'Yes':'No';
+      xml+=`<LEDGERENTRIES.LIST>\n<ISDEEMEDPOSITIVE>${dp2}</ISDEEMEDPOSITIVE>\n`;
+      xml+=`<LEDGERNAME>${led}</LEDGERNAME>\n<AMOUNT>${dp2==='Yes'?-a2:a2}</AMOUNT>\n</LEDGERENTRIES.LIST>\n`;
+    }
+    xml+=`</VOUCHER>\n</TALLYMESSAGE>\n`;
+  });
+  return xml+tallyFooter();
+}
+
+// ── LEDGER XML — exact TallyTools format
+function genLedgerXML(rows){
+  let xml=`<ENVELOPE>\n<HEADER>\n<TALLYREQUEST>Import Data</TALLYREQUEST>\n</HEADER>\n<BODY>\n<IMPORTDATA>\n<REQUESTDESC>\n<REPORTNAME>All Masters</REPORTNAME>\n<STATICVARIABLES>\n<SVCURRENTCOMPANY/>\n</STATICVARIABLES>\n</REQUESTDESC>\n<REQUESTDATA>\n`;
+  rows.forEach(row=>{
+    const cv=i=>cellVal(row,i);
+    const name=esc(cv(1));const grp=esc(cv(2));
+    if(!name||!grp)return;
+    const opb=parseFloat(cv(3))||0;
+    const bwEl=row.cells[4]?.querySelector('select');const bw=bwEl?bwEl.value:'No';
+    const cp=cv(5);
+    const ccEl=row.cells[6]?.querySelector('select');const cc=ccEl?ccEl.value:'No';
+    const pan=esc(cv(7));
+    const gtEl=row.cells[8]?.querySelector('select');const gt=gtEl?gtEl.value:'';
+    const gstin=esc(cv(9));
+    const mname=esc(cv(10));const addr=esc(cv(11));const state=esc(cv(12));
+    const country=esc(cv(13))||'India';const pin=cv(14);
+    const contact=esc(cv(15));const mob=cv(16);const email=esc(cv(17));
+    xml+=`<TALLYMESSAGE xmlns:UDF="TallyUDF">\n<LEDGER NAME="${name}" RESERVEDNAME="">\n`;
+    xml+=`<NAME.LIST TYPE="String">\n<NAME>${name}</NAME>\n</NAME.LIST>\n`;
+    if(pan)xml+=`<INCOMETAXNUMBER>${pan}</INCOMETAXNUMBER>\n`;
+    xml+=`<PARENT>${grp}</PARENT>\n`;
+    xml+=`<ISBILLWISEON>${bw}</ISBILLWISEON>\n`;
+    if(cp)xml+=`<BILLCREDITPERIOD>${cp} Days</BILLCREDITPERIOD>\n`;
+    if(contact)xml+=`<LEDGERCONTACT>${contact}</LEDGERCONTACT>\n`;
+    if(mob)xml+=`<LEDGERMOBILE>${mob}</LEDGERMOBILE>\n`;
+    if(email)xml+=`<EMAIL>${email}</EMAIL>\n`;
+    xml+=`<ISCOSTCENTRESON>${cc}</ISCOSTCENTRESON>\n`;
+    if(opb){const opSign=opb>0?'Dr':'Cr';xml+=`<OPENINGBALANCE>${Math.abs(opb)} ${opSign}</OPENINGBALANCE>\n`}
+    if(mname||addr||state){
+      xml+=`<LEDMAILINGDETAILS.LIST>\n<APPLICABLEFROM>20010401</APPLICABLEFROM>\n`;
+      if(addr)xml+=`<ADDRESS.LIST TYPE="String">\n<ADDRESS>${addr}</ADDRESS>\n</ADDRESS.LIST>\n`;
+      if(pin)xml+=`<PINCODE>${pin}</PINCODE>\n`;
+      if(mname)xml+=`<MAILINGNAME>${mname}</MAILINGNAME>\n`;
+      if(state)xml+=`<LEDSTATENAME>${state}</LEDSTATENAME>\n`;
+      xml+=`<COUNTRYNAME>${country}</COUNTRYNAME>\n</LEDMAILINGDETAILS.LIST>\n`;
+    }
+    if(gt&&gstin){
+      xml+=`<LEDGSTREGDETAILS.LIST>\n<APPLICABLEFROM>20170701</APPLICABLEFROM>\n`;
+      xml+=`<GSTREGISTRATIONTYPE>${gt}</GSTREGISTRATIONTYPE>\n`;
+      if(state)xml+=`<PLACEOFSUPPLY>${state}</PLACEOFSUPPLY>\n`;
+      xml+=`<GSTIN.LIST>\n<APPLICABLEFROM>20170701</APPLICABLEFROM>\n<GSTIN>${gstin}</GSTIN>\n</GSTIN.LIST>\n`;
+      xml+=`</LEDGSTREGDETAILS.LIST>\n`;
+    }
+    xml+=`</LEDGER>\n</TALLYMESSAGE>\n`;
+  });
+  return xml+`</REQUESTDATA>\n</IMPORTDATA>\n</BODY>\n</ENVELOPE>`;
+}
+
+// ══════════════════════════════════════════
+// GENERATE / COPY / DOWNLOAD
+// ══════════════════════════════════════════
+function doGenXML(mode){
+  const rows=Array.from(document.getElementById('tb-'+mode).rows);
+  if(!rows.length){showStatus('No data rows. Add rows or upload your Excel template first.','er');return}
+  let xml='';
+  if(mode==='bank')    xml=genBankXML(rows);
+  if(mode==='receipt') xml=genReceiptXML(rows);
+  if(mode==='payment') xml=genPaymentXML(rows);
+  if(mode==='all')   xml=genAllXML(rows);
+  if(mode==='sales') xml=genSalesXML(rows);
+  if(mode==='purch') xml=genPurchXML(rows);
+  if(mode==='ledger')xml=genLedgerXML(rows);
+  if(!xml){showStatus('Nothing to export','er');return}
+  xmlStore[mode]=xml;
+  const box=document.getElementById('xml-'+mode);
+  document.getElementById('xb-'+mode).textContent=xml.length>10000?xml.slice(0,10000)+'\n\n... [Preview truncated — full content in download] ...\n':xml;
+  box.classList.add('on');
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  showStatus(`✓ XML ready — ${rows.length} record(s). Click Download to save the file.`,'ok');
+}
+
+function copyXML(mode){
+  const x=xmlStore[mode];
+  if(!x){showStatus('Generate XML first','er');return}
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(x).then(()=>showStatus('Copied to clipboard ✓','ok'));
+  }else{
+    const ta=document.createElement('textarea');ta.value=x;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');
+    document.body.removeChild(ta);showStatus('Copied ✓','ok');
+  }
+}
+
+function dlXML(mode){
+  const x=xmlStore[mode];
+  if(!x){showStatus('Generate XML first','er');return}
+  const dt=new Date().toISOString().slice(0,10);
+  const blob=new Blob([x],{type:'application/xml;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`tally_${mode}_${dt}.xml`;
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);URL.revokeObjectURL(url);
+  showStatus(`Downloaded tally_${mode}_${dt}.xml ✓`,'ok');
+}
+
+// ══════════════════════════════════════════
+// INIT — start with 3 blank rows
+// ══════════════════════════════════════════
+PAGES.forEach(m=>{addRow(m);addRow(m);addRow(m)});
+
+// ══════════════════════════════════════════
+// RANDOM ENTRY GENERATOR (receipt & payment)
+// ══════════════════════════════════════════
+function rgenToggleDateMode(mode){
+  const isStd = document.querySelector(`input[name="${mode}-dmode"]:checked`)?.value === 'std';
+  const rangeEls = [`${mode}-rgen-range-from`,`${mode}-rgen-range-to`];
+  const stdEls   = [`${mode}-rgen-std-wrap`,`${mode}-rgen-std-mfrom`,`${mode}-rgen-std-mto`];
+  rangeEls.forEach(id=>{ const el=document.getElementById(id); if(el){el.style.display=isStd?'none':'flex';} });
+  stdEls.forEach(id=>{ const el=document.getElementById(id); if(el){el.classList.toggle('show',isStd);el.style.display=isStd?'flex':'none';} });
+}
+
+function rgenRandInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+function rgenRandDate(fromStr,toStr){
+  const f=new Date(fromStr), t=new Date(toStr);
+  if(isNaN(f)||isNaN(t)||f>t) return fromStr;
+  const ms=f.getTime()+Math.random()*(t.getTime()-f.getTime());
+  const d=new Date(ms);
+  const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return d.getDate()+'-'+MN[d.getMonth()]+'-'+String(d.getFullYear()).slice(-2);
+}
+
+function rgenStdDates(day,fromStr,toStr){
+  // Returns array of dates: given day of each month from fromStr to toStr
+  const f=new Date(fromStr), t=new Date(toStr);
+  if(isNaN(f)||isNaN(t)) return [];
+  const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const dates=[];
+  let yr=f.getFullYear(), mo=f.getMonth();
+  const endYr=t.getFullYear(), endMo=t.getMonth();
+  while(yr<endYr||(yr===endYr&&mo<=endMo)){
+    // Clamp day to last day of month
+    const maxDay=new Date(yr,mo+1,0).getDate();
+    const d=Math.min(day,maxDay);
+    dates.push(d+'-'+MN[mo]+'-'+String(yr).slice(-2));
+    mo++; if(mo>11){mo=0;yr++;}
+  }
+  return dates;
+}
+
+function rgenGenerate(mode){
+  const g=s=>document.getElementById(s);
+  const count  = Math.min(parseInt(g(mode+'-rgen-count')?.value)||5, 500);
+  const amin   = parseFloat(g(mode+'-rgen-amin')?.value)||0;
+  const amax   = parseFloat(g(mode+'-rgen-amax')?.value)||100000;
+  if(amin>amax){ showStatus('Amount From must be ≤ Amount To','err'); return; }
+  const isStd  = document.querySelector(`input[name="${mode}-dmode"]:checked`)?.value === 'std';
+
+  let dates=[];
+  if(isStd){
+    const day  = parseInt(g(mode+'-rgen-stdday')?.value)||1;
+    const mfrom= g(mode+'-rgen-mfrom')?.value||'2025-04-01';
+    const mto  = g(mode+'-rgen-mto')?.value||'2026-03-01';
+    dates = rgenStdDates(day,mfrom,mto);
+    if(!dates.length){ showStatus('No months found in selected range','err'); return; }
+    // Repeat/trim to exact count
+    const base=[...dates];
+    while(dates.length<count) dates=[...dates,...base];
+    dates=dates.slice(0,count);
+  } else {
+    const dfrom = g(mode+'-rgen-dfrom')?.value||'2025-04-01';
+    const dto   = g(mode+'-rgen-dto')?.value||'2026-03-31';
+    for(let i=0;i<count;i++) dates.push(rgenRandDate(dfrom,dto));
+  }
+
+  // Sort dates ascending (parse D-Mon-YY)
+  const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  dates.sort((a,b)=>{
+    const pa=a.split('-'), pb=b.split('-');
+    const da=new Date(2000+ +pa[2], MN.indexOf(pa[1]), +pa[0]);
+    const db=new Date(2000+ +pb[2], MN.indexOf(pb[1]), +pb[0]);
+    return da-db;
+  });
+
+  const prefix = mode==='receipt'?'RV':'PV';
+  const tbody  = document.getElementById('tb-'+mode);
+  const startN = tbody.rows.length+1;
+
+  for(let i=0;i<count;i++){
+    const amt = rgenRandInt(Math.ceil(amin), Math.floor(amax));
+    const n   = startN+i;
+    const d   = { date:dates[i], vno:`${prefix}-${String(n).padStart(3,'0')}`, amt:amt };
+    addRow(mode, d);
+  }
+  showStatus(`${count} ${mode} entries generated successfully.`, 'ok');
+}
+
+</script>
+</body>
+</html>
