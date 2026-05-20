@@ -1,0 +1,2 @@
+Date,VoucherType,VoucherNo,Party,PurchaseLedger,Taxable,CGST,SGST,IGST,RoundOff,Narration,Reference
+2026-04-03,Purchase,PUR-000001,Amazon Seller Services Pvt Ltd,Office Expenses,10000,900,900,0,0,Auto posted from GSTR-2B,AMZ-1001

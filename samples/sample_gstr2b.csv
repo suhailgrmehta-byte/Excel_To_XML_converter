@@ -1,0 +1,4 @@
+GSTIN,Supplier Name,Invoice Number,Invoice Date,Taxable Value,CGST,SGST,IGST,CESS,Invoice Type,Reverse Charge,Place of Supply,Section Type,ITC Availability
+29ABCDE1234F1Z5,Amazon Seller Services Pvt Ltd,AMZ-1001,2026-04-03,10000,900,900,0,0,B2B,N,KA,B2B,Eligible
+27AAACF1234M1ZL,Fuel Station One,FS-8831,2026-04-05,5000,450,450,0,0,B2B,N,MH,B2B,Eligible
+07AAECH9999Q1Z2,Hotel Comfort Pvt Ltd,HTL-4432,2026-04-10,12000,0,0,2160,0,B2B,N,DL,B2B,Eligible

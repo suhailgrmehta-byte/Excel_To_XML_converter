@@ -1,0 +1,5 @@
+Ledger Name,Group Name,GST Applicable,GST Type,Expense Category,Default Cost Center,TDS Applicable,RCM Applicable,MSME Category,Vendor Type,SAC/HSN
+Diesel Expense,Indirect Expenses,Yes,Regular,Fuel,HO,No,No,NA,Expense,2710
+Office Expenses,Indirect Expenses,Yes,Regular,Admin,HO,No,No,NA,Expense,9983
+Travelling Expense,Indirect Expenses,Yes,Regular,Travel,HO,No,No,NA,Expense,9985
+Freight Inward,Direct Expenses,Yes,Regular,Logistics,Plant,No,No,NA,Expense,9965
